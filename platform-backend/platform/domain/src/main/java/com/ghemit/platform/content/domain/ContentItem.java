@@ -57,6 +57,11 @@ public final class ContentItem {
 		touch();
 	}
 
+	public void removePayloadEntry(String key) {
+		this.payload = this.payload.without(key);
+		touch();
+	}
+
 	private void touch() {
 		this.updatedAt = Instant.now();
 	}
