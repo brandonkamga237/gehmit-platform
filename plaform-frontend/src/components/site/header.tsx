@@ -1,268 +1,244 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Link, NavLink, useLocation } from "react-router"
 import { AnimatePresence, motion } from "motion/react"
-import { ChevronDownIcon, MenuIcon, XIcon } from "lucide-react"
+import { ArrowRightIcon, ChevronDownIcon } from "@gehmit/ui/icons"
 import { cn } from "@gehmit/ui/cn"
-import { contact } from "@/data/content"
 import { usePrograms } from "@/data/remote"
 import { forCompanies, parcours, programStatus } from "@/data/parcours"
 import { StatusDot } from "@/components/site/status-pill"
-import logoUrl from "@/assets/logo-gehmit.webp"
+import { Logo } from "@/components/site/logo"
+import { Photo } from "@/components/site/photo"
+import { navItems, programRoutes } from "@/components/site/nav-data"
 
-/** Navigation validée dans le document de refonte (août 2026). */
-const navItems = [
-  { label: "Accueil", to: "/" },
-  { label: "À propos", to: "/a-propos" },
-  { label: "Programmes", to: "/programmes", menu: true },
-  { label: "Solutions", to: "/solutions" },
-  { label: "Notre impact", to: "/notre-impact" },
-  { label: "Événements", to: "/evenements" },
-  { label: "Blog", to: "/blog" },
-  { label: "Contact", to: "/contact" },
-]
+/** Le logo ramène à l'accueil : l'entrée « Accueil » est inutile sur ordinateur. */
+const desktopItems = navItems.filter((i) => i.to !== "/")
 
-/** Routes rattachées à « Programmes » pour l'état actif du menu. */
-const programRoutes = ["/programmes", "/formations", "/caravanes", "/junior-builders", "/rencontre-challenge", "/candidature"]
-
+/**
+ * En-tête ordinateur : barre translucide, entrées espacées dont la pastille
+ * de survol glisse d'une entrée à l'autre, point d'état sous la page active,
+ * et un panneau « Programmes » flottant (photo + parcours + entreprises).
+ * Sous 1024 px, la navigation passe par la barre du bas (`MobileNav`).
+ */
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
-  const [mobileOpen, setMobileOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [hovered, setHovered] = useState<string | null>(null)
   const location = useLocation()
   const programs = usePrograms()
+  const closeTimer = useRef<number | undefined>(undefined)
+  const toggleRef = useRef<HTMLButtonElement>(null)
 
-  // Fermer les menus à chaque navigation (ajustement pendant le rendu).
+  // Fermer le panneau à chaque navigation (ajustement pendant le rendu).
   const [prevPath, setPrevPath] = useState(location.pathname)
   if (prevPath !== location.pathname) {
     setPrevPath(location.pathname)
     setMenuOpen(false)
-    setMobileOpen(false)
   }
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
+    const onScroll = () => setScrolled(window.scrollY > 8)
     onScroll()
     window.addEventListener("scroll", onScroll, { passive: true })
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
   useEffect(() => {
-    document.body.style.overflow = mobileOpen ? "hidden" : ""
-    return () => {
-      document.body.style.overflow = ""
-    }
-  }, [mobileOpen])
-
-  useEffect(() => {
     if (!menuOpen) return
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return
+      setMenuOpen(false)
+      toggleRef.current?.focus()
+    }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
   }, [menuOpen])
 
+  useEffect(() => () => window.clearTimeout(closeTimer.current), [])
+
+  const openMenu = () => {
+    window.clearTimeout(closeTimer.current)
+    setMenuOpen(true)
+  }
+  // Petit délai : traverser l'écart entre l'entrée et le panneau ne le referme pas.
+  const closeMenuSoon = () => {
+    window.clearTimeout(closeTimer.current)
+    closeTimer.current = window.setTimeout(() => setMenuOpen(false), 140)
+  }
+
   const inPrograms = programRoutes.some((r) => location.pathname.startsWith(r))
 
   return (
-    <>
-      <header
-        className={cn(
-          "sticky top-0 z-40 bg-surface-alt/95 backdrop-blur-sm transition-shadow duration-200",
-          (scrolled || menuOpen) && "shadow-hairline"
-        )}
-        onMouseLeave={() => setMenuOpen(false)}
-      >
-        <div className="mx-auto flex h-[72px] max-w-page items-center justify-between gap-group px-gutter">
-          <Link to="/" aria-label="Gehmit — accueil" className="shrink-0">
-            <img src={logoUrl} alt="Gehmit" width={472} height={192} className="h-10 w-auto" />
-          </Link>
+    <header
+      className={cn(
+        "sticky top-0 z-40 border-b bg-surface/85 backdrop-blur-xl transition-[border-color,box-shadow] duration-200 motion-reduce:transition-none",
+        scrolled || menuOpen ? "border-line shadow-raised" : "border-transparent"
+      )}
+      onMouseEnter={() => window.clearTimeout(closeTimer.current)}
+      onMouseLeave={() => {
+        closeMenuSoon()
+        setHovered(null)
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setMenuOpen(false)
+      }}
+    >
+      <div className="mx-auto flex h-14 max-w-page items-center justify-between gap-group px-gutter lg:h-[76px]">
+        <Link to="/" aria-label="Gehmit — accueil" className="shrink-0 rounded-tile">
+          <Logo variant="mark" tone="light" />
+        </Link>
 
-          <nav className="hidden items-center lg:flex" aria-label="Navigation principale">
-            {navItems.map((item) =>
-              item.menu ? (
-                <span key={item.to} className="relative flex items-center" onMouseEnter={() => setMenuOpen(true)}>
-                  <NavLink
-                    to={item.to}
-                    className={cn(navCls, inPrograms && activeCls, "pr-1")}
-                  >
-                    {item.label}
-                  </NavLink>
-                  <button
-                    type="button"
-                    aria-expanded={menuOpen}
-                    aria-label="Afficher les programmes"
-                    onClick={() => setMenuOpen((v) => !v)}
-                    className="inline-flex h-10 items-center pr-3 text-ink hover:text-gehmit"
-                  >
-                    <ChevronDownIcon className={cn("size-3.5 transition-transform duration-200", menuOpen && "rotate-180")} />
-                  </button>
-                </span>
-              ) : (
+        <nav className="hidden items-center gap-0.5 lg:flex lg:flex-1 lg:justify-center" aria-label="Navigation principale">
+          {desktopItems.map((item) => {
+            const pill = hovered === item.to && (
+              <motion.span
+                layoutId="nav-hover"
+                aria-hidden
+                className="absolute inset-0 -z-10 rounded-tile bg-surface-tint"
+                transition={{ type: "spring", stiffness: 520, damping: 40 }}
+              />
+            )
+            return item.menu ? (
+              <span
+                key={item.to}
+                className="relative isolate flex items-center"
+                onMouseEnter={() => {
+                  setHovered(item.to)
+                  openMenu()
+                }}
+              >
+                {pill}
                 <NavLink
-                  key={item.to}
                   to={item.to}
-                  end={item.to === "/"}
-                  onMouseEnter={() => setMenuOpen(false)}
-                  className={({ isActive }) => cn(navCls, isActive && activeCls)}
+                  aria-current={inPrograms ? "page" : undefined}
+                  className={cn(navCls, "pr-1.5", inPrograms && activeCls)}
                 >
                   {item.label}
                 </NavLink>
-              )
-            )}
-          </nav>
+                <button
+                  ref={toggleRef}
+                  type="button"
+                  aria-expanded={menuOpen}
+                  aria-controls="menu-programmes"
+                  aria-label="Afficher les programmes"
+                  onClick={() => setMenuOpen((v) => !v)}
+                  className="inline-flex h-10 items-center rounded-tile pr-3 pl-0.5 text-ink hover:text-gehmit"
+                >
+                  <ChevronDownIcon
+                    aria-hidden
+                    className={cn("size-3.5 transition-transform duration-200 motion-reduce:transition-none", menuOpen && "rotate-180")}
+                  />
+                </button>
+              </span>
+            ) : (
+              <span
+                key={item.to}
+                className="relative isolate"
+                onMouseEnter={() => {
+                  setHovered(item.to)
+                  setMenuOpen(false)
+                }}
+              >
+                {pill}
+                <NavLink to={item.to} className={({ isActive }) => cn(navCls, isActive && activeCls)}>
+                  {item.label}
+                </NavLink>
+              </span>
+            )
+          })}
+        </nav>
 
-          <div className="flex items-center gap-1">
-            <Link
-              to="/don"
-              className="inline-flex h-10 items-center rounded-sm bg-gold px-4 text-small font-semibold whitespace-nowrap text-ink transition-colors hover:bg-gold-hover active:bg-gold-active sm:px-5"
-            >
-              Faire un don
-            </Link>
-            <button
-              type="button"
-              className="inline-flex size-11 items-center justify-center text-ink lg:hidden"
-              onClick={() => setMobileOpen(true)}
-              aria-label="Ouvrir le menu"
-            >
-              <MenuIcon className="size-6" />
-            </button>
-          </div>
-        </div>
+        <Link
+          to="/don"
+          className="inline-flex h-11 shrink-0 items-center rounded-tile bg-gold px-5 text-small font-semibold whitespace-nowrap text-ink transition-[background-color,transform] duration-150 hover:bg-gold-hover active:scale-[0.97] active:bg-gold-active motion-reduce:transition-none"
+        >
+          Faire un don
+        </Link>
+      </div>
 
-        {/* Menu Programmes : l'offre rangée sur le parcours */}
-        <AnimatePresence>
-          {menuOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, transition: { duration: 0.1 } }}
-              transition={{ duration: 0.16, ease: "easeOut" }}
-              className="absolute inset-x-0 top-full hidden border-t border-line bg-surface shadow-float lg:block"
-            >
-              <div className="mx-auto grid max-w-page grid-cols-[230px_1fr] gap-block px-gutter py-block">
-                <div className="flex flex-col gap-4 border-r border-line pr-10">
-                  <p className="font-heading text-h3 text-ink">
-                    De l'orientation à l'emploi, <span className="accent-word">quatre étapes</span>.
-                  </p>
-                  <Link to="/programmes" className="text-small font-semibold text-gehmit hover:underline">
-                    Tout le parcours →
-                  </Link>
+      {/* Panneau « Programmes » : flottant sous la barre, pas une bande pleine largeur. */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            id="menu-programmes"
+            initial={{ opacity: 0, y: -8, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -4, transition: { duration: 0.1 } }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            style={{ transformOrigin: "top center" }}
+            className="pointer-events-none absolute inset-x-0 top-full hidden pt-2 lg:block"
+          >
+            <div className="mx-auto max-w-page px-gutter">
+            <div className="pointer-events-auto grid grid-cols-[17rem_1fr] gap-5 rounded-card border border-line bg-surface p-3 shadow-overlay">
+              <Link
+                to="/programmes"
+                className="group relative isolate flex min-h-72 flex-col justify-end gap-1 overflow-hidden rounded-tile bg-inverse-deep p-5 text-surface"
+              >
+                <div aria-hidden className="absolute inset-0 -z-10">
+                  <Photo
+                    photo="paei-2024-promotion"
+                    sizes="272px"
+                    className="transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:transition-none"
+                  />
+                  <div className="absolute inset-0 bg-linear-to-t from-inverse-deep via-inverse-deep/50 to-transparent" />
                 </div>
-                <div className="flex flex-col gap-group">
-                  <div className="grid grid-cols-4 gap-group">
-                    {parcours.map((stage, i) => (
-                      <div key={stage.id} className="flex flex-col gap-3.5">
-                        <span className="flex items-baseline gap-2 border-b border-line pb-2.5 text-ink">
-                          <span className="tnum text-caption font-semibold text-gehmit">{i + 1}</span>
-                          <span className="font-heading text-lead italic">{stage.verb}</span>
-                        </span>
-                        <ul className="flex flex-col gap-3">
-                          {stage.offers.map((o) => {
-                            const st = programStatus(programs, o.programSlug)
-                            return (
-                              <li key={o.name}>
-                                <Link to={o.to} className="group flex flex-col gap-0.5">
-                                  <span className="flex items-center gap-2 text-small font-semibold text-ink transition-colors group-hover:text-gehmit">
-                                    {o.name}
-                                    {st && st.status !== "archived" && <StatusDot status={st.status} />}
-                                  </span>
-                                  <span className="text-caption text-ink-muted">{o.line}</span>
-                                </Link>
-                              </li>
-                            )
-                          })}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="flex items-center gap-group border-t border-line pt-4 text-small">
-                    <span className="font-semibold text-ink">Vous êtes une entreprise ?</span>
-                    {forCompanies.slice(0, 3).map((o) => (
-                      <Link key={o.name} to={o.to} className="text-ink-muted transition-colors hover:text-gehmit">
-                        {o.name}
-                      </Link>
-                    ))}
-                  </div>
+                <span className="font-heading text-h3 font-bold">De l'orientation à l'emploi</span>
+                <span className="inline-flex items-center gap-2 text-small font-semibold">
+                  Tout le parcours
+                  <ArrowRightIcon aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+                </span>
+              </Link>
+
+              <div className="flex flex-col gap-2 py-1 pr-1">
+                <div className="grid grid-cols-4 gap-1">
+                  {parcours.map((stage) => (
+                    <div key={stage.id} className="flex flex-col">
+                      <p className="px-3 pt-2 pb-1 text-small font-bold text-ink">{stage.verb}</p>
+                      <ul className="flex flex-col">
+                        {stage.offers.map((o) => {
+                          const st = programStatus(programs, o.programSlug)
+                          return (
+                            <li key={o.name}>
+                              <Link
+                                to={o.to}
+                                className="group flex flex-col gap-0.5 rounded-tile px-3 py-2.5 transition-colors hover:bg-surface-alt"
+                              >
+                                <span className="flex items-center gap-2 text-small font-semibold text-ink group-hover:text-gehmit">
+                                  {o.name}
+                                  {st && st.status !== "archived" && <StatusDot status={st.status} />}
+                                </span>
+                                <span className="text-caption text-ink-muted">{o.line}</span>
+                              </Link>
+                            </li>
+                          )
+                        })}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-line px-1 pt-3">
+                  <span className="pr-1 text-small font-semibold text-ink">Entreprises</span>
+                  {forCompanies.map((o) => (
+                    <Link
+                      key={o.name}
+                      to={o.to}
+                      className="inline-flex min-h-9 items-center rounded-tile border border-line-strong px-3 text-small font-medium text-ink transition-colors hover:border-gehmit hover:bg-surface-tint"
+                    >
+                      {o.name}
+                    </Link>
+                  ))}
                 </div>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </header>
-
-      {/* Menu mobile plein écran */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-inverse text-surface lg:hidden"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Menu"
-          >
-            <div className="flex h-[72px] shrink-0 items-center justify-between px-5">
-              <span className="font-heading text-h3 font-semibold">Gehmit</span>
-              <button
-                type="button"
-                className="inline-flex size-11 items-center justify-center"
-                onClick={() => setMobileOpen(false)}
-                aria-label="Fermer le menu"
-              >
-                <XIcon className="size-6" />
-              </button>
             </div>
-
-            <nav className="flex flex-col px-5 pb-8" aria-label="Navigation principale">
-              {navItems.map((item) => (
-                <div key={item.to} className="border-t border-white/10">
-                  <NavLink
-                    to={item.to}
-                    end={item.to === "/"}
-                    className={({ isActive }) =>
-                      cn("block py-3.5 font-heading text-h3", isActive ? "text-gehmit-light" : "text-surface")
-                    }
-                  >
-                    {item.label}
-                  </NavLink>
-                  {item.menu && (
-                    <div className="grid grid-cols-2 gap-x-4 gap-y-4 pb-5">
-                      {parcours.map((stage) => (
-                        <div key={stage.id} className="flex flex-col gap-1">
-                          <span className="text-caption text-gehmit-light italic">{stage.verb}</span>
-                          {stage.offers.map((o) => (
-                            <Link key={o.name} to={o.to} className="py-1 text-small text-surface/85">
-                              {o.name}
-                            </Link>
-                          ))}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </nav>
-
-            <div className="mt-auto flex flex-col gap-3 border-t border-white/10 p-5">
-              <a href={`mailto:${contact.email}`} className="text-small text-surface/60">
-                {contact.email}
-              </a>
-              <Link
-                to="/don"
-                className="flex h-12 items-center justify-center rounded-sm bg-gold text-body font-semibold text-ink"
-              >
-                Faire un don
-              </Link>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </header>
   )
 }
 
 const navCls =
-  "relative inline-flex h-10 items-center px-3 text-small font-medium whitespace-nowrap text-ink transition-colors hover:text-gehmit xl:px-3.5"
+  "relative inline-flex h-10 items-center px-4 text-small font-medium whitespace-nowrap text-ink transition-colors hover:text-gehmit"
+/** Page active : couleur de marque et un point sous l'intitulé. */
 const activeCls =
-  "text-gehmit after:absolute after:inset-x-3 after:-bottom-[15px] after:h-0.5 after:bg-gehmit"
+  "text-gehmit after:absolute after:bottom-0.5 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full after:bg-gehmit"

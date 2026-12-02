@@ -11,11 +11,11 @@ import {
   QuoteIcon,
   TableIcon,
   VideoIcon,
-  type LucideIcon,
-} from "lucide-react"
+  type IconType,
+} from "@gehmit/ui/icons"
 import type { BlockType } from "./model"
 
-const ITEMS: { type: BlockType; label: string; hint: string; icon: LucideIcon }[] = [
+const ITEMS: { type: BlockType; label: string; hint: string; icon: IconType }[] = [
   { type: "h2", label: "Titre", hint: "## ", icon: Heading2Icon },
   { type: "h3", label: "Sous-titre", hint: "### ", icon: Heading3Icon },
   { type: "image", label: "Image", hint: "Médiathèque", icon: ImageIcon },

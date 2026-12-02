@@ -1,10 +1,11 @@
 import { Link } from "react-router"
-import { ArrowRightIcon } from "lucide-react"
+import { ArrowRightIcon } from "@gehmit/ui/icons"
 import { cn } from "@gehmit/ui/cn"
 import { usePrograms } from "@/data/remote"
 import { parcours, programStatus } from "@/data/parcours"
 import { StatusDot } from "./status-pill"
 import { Heading } from "@/components/site/heading"
+import { T } from "@/components/site/editable"
 
 /**
  * Frise du parcours Gehmit : quatre étapes reliées, chacune avec ses offres.
@@ -30,18 +31,20 @@ export function Parcours({ current, className }: { current?: string; className?:
             <span
               aria-hidden
               className={cn(
-                "tnum absolute top-0 left-0 flex size-7 items-center justify-center rounded-full border text-caption font-semibold",
-                here ? "border-gehmit bg-gehmit text-surface" : "border-line-strong bg-surface text-ink"
+                "absolute top-0 left-0 flex size-7 items-center justify-center rounded-full border-2",
+                here ? "border-gehmit bg-gehmit" : "border-line-strong bg-surface"
               )}
             >
-              {i + 1}
+              <span className={cn("size-2 rounded-full", here ? "bg-surface" : "bg-line-strong")} />
             </span>
 
             <div className="flex flex-col gap-2">
-              <Heading as="h3" className="font-normal italic">
+              <Heading as="h3">
                 {stage.verb}
               </Heading>
-              <p className="max-w-2xs text-small text-ink-muted">{stage.text}</p>
+              <p className="max-w-2xs text-small text-ink-muted">
+                <T k={`programmes.stage.${stage.id}.text`} />
+              </p>
             </div>
 
             <ul className="mt-5 flex flex-col border-t border-line">
@@ -89,8 +92,8 @@ export function NextStep({ offer }: { offer: string }) {
     <section className="border-t border-line bg-surface">
       <div className="mx-auto grid w-full max-w-page gap-block px-gutter py-block lg:grid-cols-12 lg:items-center">
         <p className="flex flex-col gap-1 lg:col-span-5">
-          <span className="text-small text-ink-muted">Étape suivante du parcours</span>
-          <span className="font-heading text-h2 text-ink italic">{next.verb}</span>
+          <span className="text-small text-ink-muted">Étape suivante</span>
+          <span className="font-heading text-h2 font-bold text-ink">{next.verb}</span>
         </p>
         <ul className="flex flex-col border-t border-line-strong lg:col-span-7">
           {next.offers.map((o) => (

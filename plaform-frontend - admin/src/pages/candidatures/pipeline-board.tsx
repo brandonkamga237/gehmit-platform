@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { PaperclipIcon } from "lucide-react"
+import { PaperclipIcon } from "@gehmit/ui/icons"
 import { cn } from "@gehmit/ui/cn"
 import type { Candidature, CandidatureStatus } from "@/lib/types"
 import { candidateEmail, candidateName, STATUS_META, STATUS_ORDER, timeAgo } from "@/lib/inbox"

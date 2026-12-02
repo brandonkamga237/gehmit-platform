@@ -14,10 +14,13 @@ ARG VITE_API_URL=https://api.gehmit.org
 ARG VITE_KEYCLOAK_URL=https://auth.gehmit.org
 ARG VITE_KEYCLOAK_REALM=gehmit
 ARG VITE_KEYCLOAK_CLIENT=admin-frontend
+# Site public affiché dans l'onglet « Site » (aperçu en cadre).
+ARG VITE_SITE_URL=https://gehmit.org
 ENV VITE_API_URL=${VITE_API_URL} \
     VITE_KEYCLOAK_URL=${VITE_KEYCLOAK_URL} \
     VITE_KEYCLOAK_REALM=${VITE_KEYCLOAK_REALM} \
-    VITE_KEYCLOAK_CLIENT=${VITE_KEYCLOAK_CLIENT}
+    VITE_KEYCLOAK_CLIENT=${VITE_KEYCLOAK_CLIENT} \
+    VITE_SITE_URL=${VITE_SITE_URL}
 COPY packages/ui packages/ui
 COPY ["plaform-frontend - admin", "plaform-frontend - admin/"]
 WORKDIR "/app/plaform-frontend - admin"

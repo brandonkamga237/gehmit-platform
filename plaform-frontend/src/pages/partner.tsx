@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Link } from "react-router"
-import { contact } from "@/data/content"
+import { useContact } from "@/lib/site-content"
 import { apiPost } from "@/lib/api"
 import { usePageMeta } from "@/lib/seo"
 import { Section } from "@/components/site/section"
@@ -57,6 +57,7 @@ const gains = [
 const types = ["Stage", "Mécénat", "Matériel", "Événement"]
 
 export function PartnerPage() {
+  const contact = useContact()
   usePageMeta("Devenir partenaire", "Entreprises et institutions : stage, mécénat de compétences, matériel ou salle aux côtés de Gehmit.")
   const [picked, setPicked] = useState<string[]>([])
   const [form, setForm] = useState({ organisation: "", secteur: "", interlocuteur: "", email: "", proposition: "" })
@@ -110,16 +111,6 @@ export function PartnerPage() {
             <ArrowLink to="/louer-developpeur">Recruter un développeur</ArrowLink>
           </>
         }
-        aside={
-          <Figure
-            photo="seminaire-remise"
-            alt="Remise de distinction à un partenaire de Gehmit"
-            priority
-            sizes="(min-width: 1024px) 45vw, 100vw"
-            frameClassName="aspect-[4/3] lg:aspect-auto lg:h-[500px]"
-            position="50% 30%"
-          />
-        }
       />
 
       {/* Quatre façons de contribuer */}
@@ -128,11 +119,10 @@ export function PartnerPage() {
           Quatre façons de contribuer
         </Heading>
         <ol className="grid gap-px bg-line-strong md:grid-cols-2">
-          {ways.map((w, i) => (
+          {ways.map((w) => (
             <li key={w.title} className="flex flex-col gap-3 bg-surface py-8 md:p-8 md:[&:nth-child(odd)]:pl-0">
               <span className="flex items-baseline gap-3">
-                <span className="tnum text-small font-semibold text-gehmit">{String(i + 1).padStart(2, "0")}</span>
-                <span className="font-heading text-h3 font-semibold text-ink">{w.title}</span>
+                <span className="font-heading text-h3 font-bold text-ink">{w.title}</span>
               </span>
               <p className="max-w-md text-body text-ink/75">{w.text}</p>
               <p className={w.urgent ? "text-small font-semibold text-gehmit" : "text-small text-ink-muted"}>
@@ -141,12 +131,19 @@ export function PartnerPage() {
             </li>
           ))}
         </ol>
+        <Figure
+          photo="seminaire-remise"
+          alt="Remise de distinction à un partenaire de Gehmit"
+          sizes="(min-width: 1024px) 70vw, 100vw"
+          frameClassName="aspect-[16/9] rounded-card lg:aspect-[21/8]"
+          position="50% 30%"
+        />
       </Section>
 
       {/* Ce que vous recevez */}
       <Section bg="inverse" className="grid gap-block lg:grid-cols-12">
         <Heading className="lg:col-span-4">
-          Ce que vous <span className="font-normal text-gehmit-light italic">recevez</span>
+          Ce que vous <span className="text-gehmit-light">recevez</span>
         </Heading>
         <dl className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:col-span-8">
           {gains.map((g) => (
@@ -167,14 +164,14 @@ export function PartnerPage() {
         aside={
           <aside className="flex flex-col gap-4 bg-inverse p-7 text-surface lg:sticky lg:top-24">
             <span className="text-small text-surface/60">Contact direct</span>
-            <span className="font-heading text-h3 font-semibold">Vous préférez en parler de vive voix ?</span>
+            <span className="font-heading text-h3 font-bold">Vous préférez en parler de vive voix ?</span>
             <div className="flex flex-col gap-1 border-y border-white/10 py-4 text-body">
               <a href={`mailto:${contact.email}`} className="hover:text-gehmit-light">{contact.email}</a>
               <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="hover:text-gehmit-light">{contact.phone}</a>
             </div>
             <p className="text-small text-surface/65">
               Un soutien financier ?{" "}
-              <Link to="/don" className="font-semibold text-gold underline-offset-4 hover:underline">
+              <Link to="/don" className="font-semibold text-gehmit-light underline-offset-4 hover:underline">
                 Faire un don
               </Link>
             </p>

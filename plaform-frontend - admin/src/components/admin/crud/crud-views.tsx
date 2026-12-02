@@ -1,4 +1,4 @@
-import { PencilIcon, Trash2Icon } from "lucide-react"
+import { PencilIcon, Trash2Icon } from "@gehmit/ui/icons"
 import type { ContentItem } from "@/lib/types"
 import { Button } from "@gehmit/ui/components/button"
 import { Input } from "@gehmit/ui/components/input"

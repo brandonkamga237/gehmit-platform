@@ -1,5 +1,6 @@
 import { usePageMeta } from "@/lib/seo"
-import { achievements, stats, testimonials } from "@/data/content"
+import { achievements } from "@/data/content"
+import { useStats } from "@/lib/site-content"
 import { Section } from "@/components/site/section"
 import { CtaLink } from "@/components/site/cta"
 import { Ledger, PageHero } from "@/components/site/page-header"
@@ -9,7 +10,7 @@ import { Testimonial } from "@/components/site/testimonial"
 
 export function ImpactPage() {
   usePageMeta("Notre impact", "Ce que Gehmit a accompli : jeunes accompagnés, événements et résultats.")
-  const testimonial = testimonials[0]
+  const stats = useStats()
 
   return (
     <div className="flex flex-col">
@@ -17,8 +18,11 @@ export function ImpactPage() {
         trail={[{ label: "Accueil", to: "/" }, { label: "Notre impact" }]}
         title={<>Ce que nous avons <span className="accent-word">accompli</span>.</>}
         lede="Des chiffres tenus à jour par l'équipe, et les rendez-vous qui les ont rendus possibles. Dernière mise à jour le 12 août 2026."
-        below={<Ledger items={stats} />}
       />
+
+      <div className="bg-surface">
+        <Ledger items={stats} />
+      </div>
 
       {/* Réalisations, en chronologie */}
       <Section className="flex flex-col gap-block">
@@ -32,8 +36,8 @@ export function ImpactPage() {
               className="grid gap-block border-t border-line-strong py-block lg:grid-cols-12"
             >
               <div className="flex flex-col gap-2 lg:col-span-3">
-                <span className="font-heading text-h3 text-ink italic">{a.date}</span>
-                <span className="tnum font-heading text-h2 leading-none font-semibold text-gehmit">
+                <span className="font-heading text-h3 text-ink">{a.date}</span>
+                <span className="tnum font-heading text-h2 leading-none font-bold text-gehmit">
                   {a.figure}
                 </span>
               </div>
@@ -56,9 +60,9 @@ export function ImpactPage() {
       </Section>
 
       {/* Témoignage */}
-      {testimonial && (
+      {(
         <Section bg="inverse">
-          <Testimonial testimonial={testimonial} />
+          <Testimonial />
         </Section>
       )}
 

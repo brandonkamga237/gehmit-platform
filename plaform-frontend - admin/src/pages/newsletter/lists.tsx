@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { PencilIcon, SearchIcon, SendIcon, Trash2Icon } from "lucide-react"
+import { PencilIcon, SearchIcon, SendIcon, Trash2Icon } from "@gehmit/ui/icons"
 import type { Campaign, Subscriber } from "@/lib/types"
 import { campaignStatus, sourceLabel } from "@/lib/newsletter"
 import { Panel } from "@/components/admin/panel"

@@ -38,7 +38,8 @@ class PublicContentControllerTest {
 				List.of(Map.of("name", "Développement web")),
 				List.of(Map.of("slug", "seminaire-orientation")),
 				List.of(Map.of("title", "Forum de l'emploi", "upcoming", true)),
-				List.of(Map.of("name", "Partenaire"))));
+				List.of(Map.of("name", "Partenaire")),
+				Map.of("home.hero.title", "Titre modifié")));
 
 		mockMvc.perform(get("/api/public/content"))
 				.andExpect(status().isOk())
@@ -46,7 +47,8 @@ class PublicContentControllerTest {
 				.andExpect(jsonPath("$.formations[0].name").value("Développement web"))
 				.andExpect(jsonPath("$.articles[0].slug").value("seminaire-orientation"))
 				.andExpect(jsonPath("$.events[0].title").value("Forum de l'emploi"))
-				.andExpect(jsonPath("$.partners[0].name").value("Partenaire"));
+				.andExpect(jsonPath("$.partners[0].name").value("Partenaire"))
+				.andExpect(jsonPath("$['site']['home.hero.title']").value("Titre modifié"));
 	}
 
 	@Test

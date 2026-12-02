@@ -1,5 +1,5 @@
 import { CtaButton } from "@/components/site/cta"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Link, Navigate, useParams } from "react-router"
 import { AnimatePresence, motion } from "motion/react"
 import { cn } from "@gehmit/ui/cn"
@@ -21,6 +21,7 @@ import {
   textareaCls,
 } from "@/components/site/form"
 import { emailOk } from "@/lib/validation"
+import { focusFirstInvalid } from "@/lib/focus"
 
 const ease = [0.22, 1, 0.36, 1] as const
 const steps = ["Vous", "Votre projet", "Pièces"]
@@ -53,6 +54,7 @@ export function CandidaturePage() {
     cv: "",
   })
   const [cvFile, setCvFile] = useState<File | null>(null)
+  const moved = useRef(false)
   usePageMeta(program ? `Candidature — ${program.name}` : "Candidature")
 
   if (!program || program.status === "closed" || program.status === "archived") {
@@ -79,8 +81,13 @@ export function CandidaturePage() {
 
   const next = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (!validateStep()) return
+    const formEl = e.currentTarget
+    if (!validateStep()) {
+      focusFirstInvalid(formEl)
+      return
+    }
     if (step < 2) {
+      moved.current = true
       setStep(step + 1)
       return
     }
@@ -102,7 +109,7 @@ export function CandidaturePage() {
 
   return (
     <div className="bg-surface-alt">
-      <Container className="grid items-start gap-block py-section lg:grid-cols-12">
+      <Container className="grid items-start gap-block py-block lg:grid-cols-12">
         <div className="flex flex-col gap-group lg:col-span-7">
           <div className="flex flex-col gap-4">
             <Breadcrumb
@@ -112,11 +119,11 @@ export function CandidaturePage() {
                 { label: "Candidature" },
               ]}
             />
-            <h1 className="font-heading text-display font-semibold text-ink">
+            <h1 className="font-heading text-h1 font-bold text-ink">
               Candidature <span className="accent-word">{program.name}</span>
             </h1>
             <p className="text-body text-ink/75">
-              Dix minutes, trois étapes. Réponse par e-mail sous dix jours ouvrés.
+              Trois étapes courtes. Réponse sous dix jours ouvrés.
             </p>
           </div>
 
@@ -124,10 +131,8 @@ export function CandidaturePage() {
             <ol className="grid grid-cols-3 gap-2" aria-label="Étapes de la candidature">
               {steps.map((s, i) => (
                 <li key={s} aria-current={i === step ? "step" : undefined} className="flex flex-col gap-2">
-                  <span className={cn("h-1 transition-colors duration-300", i <= step ? "bg-gehmit" : "bg-line-strong")} />
-                  <span className={cn("text-small", i === step ? "font-semibold text-ink" : "text-ink-muted")}>
-                    {i + 1}. {s}
-                  </span>
+                  <span className={cn("h-1.5 rounded-pill transition-colors duration-300", i <= step ? "bg-gehmit" : "bg-line-strong")} />
+                  <span className={cn("text-small", i === step ? "font-semibold text-ink" : "text-ink-muted")}>{s}</span>
                 </li>
               ))}
             </ol>
@@ -151,7 +156,13 @@ export function CandidaturePage() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -10 }}
                 transition={{ duration: 0.25, ease }}
-                className="flex flex-col gap-group bg-surface p-6 shadow-hairline sm:p-9"
+                // Après un changement d'étape, le focus passe au premier champ de la nouvelle étape.
+                onAnimationComplete={(e) => {
+                  if (!moved.current || (e as { opacity?: number }).opacity !== 1) return
+                  moved.current = false
+                  document.querySelector<HTMLElement>("main form input, main form [role=radio], main form textarea")?.focus()
+                }}
+                className="flex flex-col gap-group rounded-card bg-surface p-6 shadow-hairline sm:p-9"
               >
                 {step === 0 && (
                   <div className="grid gap-5 sm:grid-cols-2">
@@ -203,7 +214,10 @@ export function CandidaturePage() {
                     {step > 0 && (
                       <button
                         type="button"
-                        onClick={() => setStep(step - 1)}
+                        onClick={() => {
+                          moved.current = true
+                          setStep(step - 1)
+                        }}
                         className="inline-flex h-12 items-center rounded-sm border border-ink/25 px-6 text-small font-semibold text-ink transition-colors hover:border-ink"
                       >
                         Retour

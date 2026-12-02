@@ -14,21 +14,22 @@ import {
   MenuIcon,
   MessageSquareIcon,
   NewspaperIcon,
+  PencilIcon,
   XIcon,
-  type LucideIcon,
-} from "lucide-react"
+  type IconType,
+} from "@gehmit/ui/icons"
 import { cn } from "@gehmit/ui/cn"
 import { api } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import type { CandidaturesSummary, MessagesSummary } from "@/lib/types"
-import logoUrl from "@/assets/logo-gehmit-blanc.webp"
+import logoUrl from "@/assets/logo-mark-white.webp"
 
 const PUBLIC_SITE = "https://gehmit.org"
 
 interface NavItem {
   to: string
   label: string
-  icon: LucideIcon
+  icon: IconType
   count?: "candidatures" | "messages"
 }
 
@@ -37,6 +38,7 @@ const groups: { title?: string; items: NavItem[] }[] = [
   {
     title: "Publier",
     items: [
+      { to: "/site", label: "Site", icon: PencilIcon },
       { to: "/articles", label: "Articles", icon: NewspaperIcon },
       { to: "/evenements", label: "Événements", icon: CalendarDaysIcon },
       { to: "/formations", label: "Formations", icon: BookOpenIcon },
@@ -90,7 +92,7 @@ function Nav({ unread }: { unread: { candidatures: number; messages: number } })
       {groups.map((g, gi) => (
         <div key={gi} className="flex flex-col gap-0.5">
           {g.title && (
-            <span className="px-3 pb-2 font-heading text-caption text-gehmit-light italic">{g.title}</span>
+            <span className="px-3 pb-2 font-heading text-caption text-gehmit-light">{g.title}</span>
           )}
           {g.items.map((item) => {
             const count = item.count ? unread[item.count] : 0
@@ -178,7 +180,7 @@ export function AdminLayout() {
       {/* Barre latérale — grand écran */}
       <aside className="sticky top-0 hidden h-svh w-[248px] shrink-0 flex-col gap-group overflow-y-auto bg-inverse-deep px-3 py-6 lg:flex">
         <div className="flex flex-col gap-1 px-3">
-          <img src={logoUrl} alt="Gehmit" width={472} height={192} className="h-9 w-auto self-start" />
+          <img src={logoUrl} alt="Gehmit" width={486} height={116} className="h-8 w-auto self-start" />
           <span className="text-caption text-surface/50">Administration</span>
         </div>
         <div className="flex-1">
@@ -190,7 +192,7 @@ export function AdminLayout() {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Barre du haut — mobile */}
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-inverse-deep px-4 lg:hidden">
-          <img src={logoUrl} alt="Gehmit" width={472} height={192} className="h-7 w-auto" />
+          <img src={logoUrl} alt="Gehmit" width={486} height={116} className="h-6 w-auto" />
           <button
             type="button"
             onClick={() => setOpen(true)}
@@ -201,7 +203,7 @@ export function AdminLayout() {
           </button>
         </header>
 
-        <main className="mx-auto w-full max-w-page flex-1 px-gutter py-block">
+        <main className={cn("mx-auto w-full flex-1 px-gutter py-block", pathname === "/site" ? "max-w-none" : "max-w-page")}>
           <Outlet />
         </main>
       </div>
@@ -217,7 +219,7 @@ export function AdminLayout() {
           />
           <aside className="relative flex h-full w-[280px] flex-col gap-group overflow-y-auto bg-inverse-deep px-3 py-5">
             <div className="flex items-center justify-between px-3">
-              <img src={logoUrl} alt="Gehmit" width={472} height={192} className="h-8 w-auto" />
+              <img src={logoUrl} alt="Gehmit" width={486} height={116} className="h-7 w-auto" />
               <button
                 type="button"
                 onClick={() => setOpen(false)}

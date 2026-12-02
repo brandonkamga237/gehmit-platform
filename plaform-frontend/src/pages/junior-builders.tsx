@@ -206,7 +206,7 @@ export function JuniorBuildersPage() {
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <fieldset className="flex flex-col gap-5">
-      <legend className="mb-5 font-heading text-h3 font-semibold text-ink italic">{title}</legend>
+      <legend className="mb-5 font-heading text-h3 font-bold text-ink">{title}</legend>
       {children}
     </fieldset>
   )

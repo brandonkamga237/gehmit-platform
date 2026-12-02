@@ -1,6 +1,6 @@
 import { Link } from "react-router"
 import type { ButtonHTMLAttributes, ReactNode } from "react"
-import { ArrowRightIcon } from "lucide-react"
+import { ArrowRightIcon } from "@gehmit/ui/icons"
 import { cn } from "@gehmit/ui/cn"
 import { useCtaClass, type CtaVariant as Variant } from "./cta-variants"
 import { useTone } from "./tone"

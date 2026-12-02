@@ -3,6 +3,7 @@ package com.ghemit.platform.bootstrap;
 import com.ghemit.platform.content.application.ContentCatalogService;
 import com.ghemit.platform.content.application.ContentSeedService;
 import com.ghemit.platform.content.application.PublicContentService;
+import com.ghemit.platform.content.application.SiteContentService;
 import com.ghemit.platform.content.application.port.out.ContentSeedSource;
 import com.ghemit.platform.content.domain.ContentItemRepository;
 import org.springframework.context.annotation.Bean;
@@ -15,6 +16,11 @@ class ContentConfiguration {
 	@Bean
 	ContentCatalogService contentCatalogService(ContentItemRepository repository) {
 		return new ContentCatalogService(repository);
+	}
+
+	@Bean
+	SiteContentService siteContentService(ContentItemRepository repository) {
+		return new SiteContentService(repository);
 	}
 
 	@Bean

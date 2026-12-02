@@ -11,7 +11,10 @@ COPY packages/ui/package.json packages/ui/
 COPY plaform-frontend/package.json plaform-frontend/
 RUN pnpm install --frozen-lockfile --filter gehmit-public...
 ARG VITE_API_URL=https://api.gehmit.org
-ENV VITE_API_URL=${VITE_API_URL}
+# Origine du back office autorisée à piloter l'aperçu de l'onglet « Site ».
+ARG VITE_ADMIN_ORIGIN=https://admin.gehmit.org
+ENV VITE_API_URL=${VITE_API_URL} \
+    VITE_ADMIN_ORIGIN=${VITE_ADMIN_ORIGIN}
 COPY packages/ui packages/ui
 COPY plaform-frontend plaform-frontend
 WORKDIR /app/plaform-frontend

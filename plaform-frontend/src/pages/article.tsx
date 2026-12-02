@@ -1,8 +1,8 @@
 import { Link, Navigate, useParams } from "react-router"
 import { useEffect, useRef, useState, type ReactNode } from "react"
-import { InfoIcon, CheckCircle2Icon, AlertTriangleIcon } from "lucide-react"
+import { InfoIcon, CheckCircle2Icon, AlertTriangleIcon } from "@gehmit/ui/icons"
 import type { Article, Block } from "@/data/content"
-import { articleDate } from "@/data/remote"
+import { articleDate, useArticleSummaries } from "@/data/remote"
 import { fetchArticle, mediaUrl } from "@/lib/api"
 import { usePageMeta } from "@/lib/seo"
 import { cn } from "@gehmit/ui/cn"
@@ -11,6 +11,8 @@ import { MediaImage, Photo } from "@/components/site/photo"
 import { Breadcrumb } from "@/components/site/page-header"
 import { CtaLink } from "@/components/site/cta"
 import { Heading } from "@/components/site/heading"
+import { ArticleCard } from "@/components/site/cards"
+import { ArticleToc, ReadingProgress, ShareBar } from "@/components/site/article-tools"
 
 
 /** Transforme le markdown léger du rédacteur en éléments React. */
@@ -138,16 +140,20 @@ const CALLOUT_TONES = {
   warning: { icon: AlertTriangleIcon, className: "bg-soon-bg" },
 } as const
 
-function BlockView({ block }: { block: Block }) {
+function BlockView({ block, id }: { block: Block; id?: string }) {
   switch (block.type) {
     case "h2":
-      return <Heading className="pt-4">{richText(block.text)}</Heading>
+      return (
+        <Heading id={id} className="scroll-mt-28 pt-4">
+          {richText(block.text)}
+        </Heading>
+      )
     case "h3":
       return <Heading as="h3" className="pt-2">{richText(block.text)}</Heading>
     case "quote":
       return (
         <blockquote className="my-4 flex flex-col gap-3 border-y border-line-strong py-8">
-          <p className="font-heading text-h2 text-ink italic">
+          <p className="font-heading text-h3 font-semibold text-ink sm:text-h2">
             {richText(block.text)}
           </p>
           {block.cite ? (
@@ -271,63 +277,91 @@ export function ArticlePage() {
     )
   }
 
+  const headings = article.body.flatMap((b, i) =>
+    b.type === "h2" ? [{ id: `section-${i}`, text: b.text.replace(/[*_]/g, "") }] : []
+  )
+
   return (
     <div className="flex flex-col bg-surface">
-      <Container className="flex flex-col items-center pt-section pb-block">
-        <div
-          className="flex w-full max-w-text flex-col gap-5">
-          <Breadcrumb
-            trail={[
-              { label: "Blog", to: "/blog" },
-              { label: article.category },
-            ]}
-          />
-          <p className="text-small text-ink-muted">
+      <ReadingProgress />
+
+      <Container className="grid justify-center pt-block pb-block lg:grid-cols-[minmax(0,42.5rem)_15rem] lg:gap-16">
+        <div className="mx-auto flex w-full max-w-text flex-col gap-4">
+          <Breadcrumb trail={[{ label: "Blog", to: "/blog" }, { label: article.category }]} />
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-ink-muted">
+            {article.category ? (
+              <span className="rounded-tile bg-surface-tint px-2.5 py-1 font-semibold text-ink">{article.category}</span>
+            ) : null}
             {articleDate(article)} · {article.readingMinutes} min de lecture
           </p>
-          <h1 className="font-heading text-display font-semibold text-ink">
-            {article.title}
-          </h1>
-          <p className="text-lead text-ink/75">{article.excerpt}</p>
+          <h1 className="font-heading text-h1 font-bold text-ink text-balance">{article.title}</h1>
+          <p className="text-lead text-ink-muted">{article.excerpt}</p>
         </div>
       </Container>
 
-      <Container className="flex justify-center pb-block">
-        {article.imageUrl ? (
+      {article.imageUrl ? (
+        <Container className="flex justify-center pb-block">
           <MediaImage
             src={article.imageUrl}
             alt={article.imageAlt ?? article.title}
             sizes="(max-width: 640px) 100vw, 1040px"
-            frame="h-[240px] w-full max-w-5xl sm:h-[480px]"
+            frame="h-[220px] w-full max-w-4xl overflow-hidden rounded-card sm:h-[420px]"
             priority
           />
-        ) : article.photoLabel ? (
-          <Photo
-            label={article.photoLabel}
-            className="h-[240px] w-full max-w-5xl sm:h-[480px]"
-          />
-        ) : null}
-      </Container>
+        </Container>
+      ) : article.photoLabel ? (
+        <Container className="flex justify-center pb-block">
+          <Photo label={article.photoLabel} className="h-[220px] w-full max-w-4xl rounded-card sm:h-[420px]" />
+        </Container>
+      ) : null}
 
-      <Container className="flex flex-col items-center pb-section">
-        <article className="flex w-full max-w-text flex-col gap-group [overflow-wrap:anywhere]">
+      <Container className="grid justify-center gap-block pb-section lg:grid-cols-[minmax(0,42.5rem)_15rem] lg:gap-16">
+        <article className="mx-auto flex w-full max-w-text flex-col gap-group [overflow-wrap:anywhere]">
           {article.body.map((block, i) => (
-            <BlockView key={i} block={block} />
+            <BlockView key={i} block={block} id={block.type === "h2" ? `section-${i}` : undefined} />
           ))}
+          <ShareBar title={article.title} className="mt-block border-t border-line pt-block lg:hidden" />
         </article>
+
+        <aside className="hidden lg:block">
+          <div className="sticky top-28 flex flex-col gap-block">
+            {headings.length >= 2 ? <ArticleToc headings={headings} /> : null}
+            <ShareBar title={article.title} />
+          </div>
+        </aside>
       </Container>
 
       {article.cta ? (
         <Section bg="inverse" compact className="flex flex-wrap items-center justify-between gap-group">
           <div className="flex flex-col gap-2">
-            <span className="font-heading text-h2 font-semibold">{article.cta.title}</span>
-            <span className="text-body text-surface/70">{article.cta.text}</span>
+            <span className="font-heading text-h2 font-bold">{article.cta.title}</span>
+            <span className="text-body text-surface/85">{article.cta.text}</span>
           </div>
           <CtaLink to={article.cta.to} arrow>
             {article.cta.label}
           </CtaLink>
         </Section>
       ) : null}
+
+      <RelatedArticles current={article} />
     </div>
+  )
+}
+
+/** À lire aussi : trois autres articles, de la même rubrique d'abord. */
+function RelatedArticles({ current }: { current: Article }) {
+  const all = useArticleSummaries()
+  const others = (all ?? []).filter((a) => a.slug !== current.slug)
+  const related = [...others.filter((a) => a.category === current.category), ...others.filter((a) => a.category !== current.category)].slice(0, 3)
+  if (related.length === 0) return null
+  return (
+    <Section bg="alt" className="flex flex-col gap-block">
+      <Heading>À lire aussi</Heading>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {related.map((a, i) => (
+          <ArticleCard key={a.slug} article={a} index={i + 2} />
+        ))}
+      </div>
+    </Section>
   )
 }

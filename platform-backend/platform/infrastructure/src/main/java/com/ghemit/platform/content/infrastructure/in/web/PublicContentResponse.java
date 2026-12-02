@@ -10,10 +10,11 @@ public record PublicContentResponse(
 		List<Map<String, Object>> formations,
 		List<Map<String, Object>> articles,
 		List<Map<String, Object>> events,
-		List<Map<String, Object>> partners) {
+		List<Map<String, Object>> partners,
+		Map<String, String> site) {
 
 	public static PublicContentResponse from(PublicContentView view) {
 		return new PublicContentResponse(
-				view.programs(), view.formations(), view.articles(), view.events(), view.partners());
+				view.programs(), view.formations(), view.articles(), view.events(), view.partners(), view.site());
 	}
 }

@@ -25,7 +25,7 @@ export function StatusSelect({
   const current = (c.status as CandidatureStatus) ?? "new"
   return (
     <Select value={current} items={STATUS_LABELS} onValueChange={(v) => v && onChange(v as CandidatureStatus)}>
-      <SelectTrigger size={size} className={cn("border-0 font-medium", STATUS_META[current].cls, className)}>
+      <SelectTrigger aria-label="Statut de la candidature" size={size} className={cn("border-0 font-medium", STATUS_META[current].cls, className)}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

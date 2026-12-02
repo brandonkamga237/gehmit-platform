@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { AlertTriangleIcon, CheckCircle2Icon, InfoIcon } from "lucide-react"
+import { AlertTriangleIcon, CheckCircle2Icon, InfoIcon } from "@gehmit/ui/icons"
 import { cn } from "@gehmit/ui/cn"
 import { mediaSrc } from "@/lib/api"
 import { serializeBlocks, type ArticleDoc } from "./model"
@@ -86,7 +86,7 @@ function BlockView({ block }: { block: Record<string, unknown> }) {
     case "quote":
       return (
         <blockquote className="my-4 flex flex-col gap-3 border-y border-line-strong py-8">
-          <p className="font-heading text-h2 text-ink italic">{richText(text)}</p>
+          <p className="font-heading text-h2 text-ink">{richText(text)}</p>
           {block.cite ? <cite className="text-small font-semibold text-ink-muted not-italic">{String(block.cite)}</cite> : null}
         </blockquote>
       )
@@ -180,7 +180,7 @@ export function ArticlePreview({ doc, minutes }: { doc: ArticleDoc; minutes: num
       ) : null}
       <article className="mx-auto box-content flex max-w-text flex-col gap-group px-gutter">
         {body.length === 0 ? (
-          <p className="text-body text-ink-faint italic">Le corps de l'article est vide.</p>
+          <p className="text-body text-ink-faint">Le corps de l'article est vide.</p>
         ) : (
           body.map((b, i) => <BlockView key={i} block={b} />)
         )}

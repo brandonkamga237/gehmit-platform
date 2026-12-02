@@ -7,7 +7,7 @@ import { useTone, type Tone } from "./tone"
  * formulaire (`CtaButton`), ou tout autre élément via `ctaVariants(...)` / `useCtaClass(...)`.
  */
 export const ctaVariants = cva(
-  "group inline-flex min-h-12 items-center justify-center gap-2.5 rounded-sm px-6 py-2.5 text-center text-small font-semibold text-balance transition-colors duration-150 disabled:pointer-events-none disabled:opacity-60 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&>svg]:shrink-0",
+  "group inline-flex min-h-12 items-center justify-center gap-2.5 rounded-tile px-7 py-2.5 text-center text-small font-semibold text-balance transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.97] motion-reduce:transition-none disabled:pointer-events-none disabled:opacity-60 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&>svg]:shrink-0",
   {
     variants: {
       variant: {

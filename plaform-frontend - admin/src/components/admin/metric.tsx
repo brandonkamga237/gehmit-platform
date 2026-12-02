@@ -1,5 +1,5 @@
 import { Link } from "react-router"
-import { ArrowDownRightIcon, ArrowRightIcon, ArrowUpRightIcon } from "lucide-react"
+import { ArrowDownRightIcon, ArrowRightIcon, ArrowUpRightIcon } from "@gehmit/ui/icons"
 import { cn } from "@gehmit/ui/cn"
 import { Sparkline } from "./charts"
 import { Card, CardContent } from "@gehmit/ui/components/card"
@@ -31,7 +31,7 @@ export function MetricCard({
 }) {
   const positive = delta != null && delta >= 0
   return (
-    <Link to={to} className="group block h-full">
+    <Link to={to} className="group block h-full min-w-0">
         <Card className="h-full transition-colors group-hover:border-primary/50">
           <CardContent className="flex h-full flex-col gap-1 p-5">
             <div className="flex items-center justify-between gap-2">
@@ -60,11 +60,11 @@ export function MetricCard({
                   )}
                   {Math.abs(delta)}%
                   {periodLabel && (
-                    <span className="ml-0.5 font-normal text-current/70">{periodLabel}</span>
+                    <span className="ml-0.5 font-normal text-current/90">{periodLabel}</span>
                   )}
                 </span>
               ) : (
-                hint && <span className="truncate text-caption text-ink-faint">{hint}</span>
+                hint && <span className="min-w-0 truncate text-caption text-ink-muted">{hint}</span>
               )}
               {spark && spark.length > 1 && (
                 <Sparkline data={spark} color={sparkColor} className="h-8 w-24" />

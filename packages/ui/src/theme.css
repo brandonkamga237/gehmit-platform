@@ -18,8 +18,7 @@
  * Changer une couleur = changer une ligne ici, jamais dans un composant.
  */
 
-@import "@fontsource-variable/lora";
-@import "@fontsource-variable/lora/wght-italic.css";
+@import "@fontsource-variable/plus-jakarta-sans";
 @import "@fontsource-variable/source-sans-3";
 @import "@fontsource-variable/jetbrains-mono";
 
@@ -45,7 +44,7 @@
     /* ── Texte (vert presque noir, pas de bleu ni de gris froid) ────────── */
     --color-ink: #12261b;
     --color-ink-muted: #4a5d52;
-    --color-ink-faint: #8b9a91;
+    --color-ink-faint: #62726a;
 
     /* ── Surfaces claires ──────────────────────────────────────────────── */
     --color-surface: #ffffff;
@@ -85,7 +84,7 @@
 }
 
 @theme inline {
-    --font-heading: 'Lora Variable', Georgia, serif;
+    --font-heading: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
     --font-sans: 'Source Sans 3 Variable', system-ui, sans-serif;
     --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
     --color-chart-5: var(--chart-5);
@@ -176,10 +175,21 @@
     --text-caption--line-height: 1.4;
 
     /* Rythme vertical — 4 niveaux */
-    --spacing-section: clamp(3.5rem, 2.66rem + 3.43vw, 5.5rem);   /* 56 → 88 : entre deux sections */
-    --spacing-block: clamp(1.75rem, 1.43rem + 1.33vw, 2.5rem);    /* 28 → 40 : titre ↔ contenu, colonnes */
+    --spacing-section: clamp(2.5rem, 2rem + 2vw, 4rem);          /* 40 → 64 : entre deux sections */
+    --spacing-block: clamp(1.5rem, 1.3rem + 0.9vw, 2.25rem);      /* 24 → 36 : titre ↔ contenu, colonnes */
     --spacing-group: clamp(1rem, 0.84rem + 0.67vw, 1.5rem);       /* 16 → 24 : entre éléments d'un groupe */
     --spacing-item: 0.75rem;                                       /* 12 : à l'intérieur d'un élément */
+
+    /* Formes — l'identité n'est plus seulement des filets : cartes arrondies,
+       feuilles basses, pastilles et arches (`rounded-card`, `rounded-sheet`,
+       `rounded-pill`). Les primitives de formulaire gardent `--radius`. */
+    --radius-card: 1.25rem;    /* 20 : cartes, vignettes, photos cadrées */
+    --radius-tile: 0.875rem;   /* 14 : petites tuiles, puces d'icône */
+    --radius-sheet: 1.75rem;   /* 28 : feuille basse mobile, grands panneaux */
+    --radius-pill: 999px;
+
+    /* Mouvement — une seule courbe d'accélération pour tout le site. */
+    --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 
     /* Largeurs */
     --container-page: 75rem;   /* 1200 */

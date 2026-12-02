@@ -1,4 +1,4 @@
-import { Columns3Icon, ListIcon, SearchIcon, ZapIcon } from "lucide-react"
+import { Columns3Icon, ListIcon, SearchIcon, ZapIcon } from "@gehmit/ui/icons"
 import { STATUS_LABELS, STATUS_META, STATUS_ORDER } from "@/lib/inbox"
 import { Pagination } from "@/components/admin/pagination"
 import { Button } from "@gehmit/ui/components/button"
@@ -71,7 +71,7 @@ export function CandidaturesPage() {
               onValueChange={(v) => inbox.setStatus(v ?? "all")}
               items={{ all: "Tous les statuts", ...STATUS_LABELS }}
             >
-              <SelectTrigger className="w-40">
+              <SelectTrigger aria-label="Filtrer par statut" className="w-40">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

@@ -1,4 +1,4 @@
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
+import { ChevronLeftIcon, ChevronRightIcon } from "@gehmit/ui/icons"
 import { Button } from "@gehmit/ui/components/button"
 import {
   Select,
@@ -31,7 +31,7 @@ export function Pagination({
       </span>
       <div className="ml-auto flex items-center gap-2">
         <Select value={String(size)} onValueChange={(v) => onSize(Number(v))}>
-          <SelectTrigger className="w-[110px]" size="sm">
+          <SelectTrigger aria-label="Résultats par page" className="w-[110px]" size="sm">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

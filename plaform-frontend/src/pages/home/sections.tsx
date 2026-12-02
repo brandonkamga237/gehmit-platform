@@ -1,40 +1,93 @@
 import { Link } from "react-router"
+import { ArrowRightIcon, CalendarDaysIcon } from "@gehmit/ui/icons"
+import { cn } from "@gehmit/ui/cn"
 import type { ArticleSummary, EventItem } from "@/data/content"
-import { achievements, donationEquivalences } from "@/data/content"
+import { achievements } from "@/data/content"
 import { forCompanies } from "@/data/parcours"
 import { articleDate } from "@/data/remote"
 import { dateParts } from "@/lib/date"
-import { MediaImage, Photo } from "@/components/site/photo"
+import { Photo } from "@/components/site/photo"
+import { ArticleImage } from "@/components/site/article-image"
+import { SitePhoto, T } from "@/components/site/editable"
+import { useStats } from "@/lib/site-content"
 import { ArrowLink, CtaLink } from "@/components/site/cta"
-import { Section } from "@/components/site/section"
+import { Section, ToneProvider } from "@/components/site/section"
 import { Heading, SectionHeader } from "@/components/site/heading"
-import { LinkList } from "@/components/site/link-list"
+import { CountUp, Reveal } from "@/components/site/reveal"
 
-/** Sur le terrain : des dates, des lieux, des chiffres. */
-export function FieldSection() {
+/** Une couleur de fond par chiffre : les quatre tuiles se distinguent sans décor. */
+const statTiles = [
+  "bg-gehmit text-surface",
+  "border border-line-strong bg-surface text-ink",
+  "bg-inverse text-surface",
+  "bg-surface-tint text-ink",
+]
+
+/** Chiffres clés : quatre tuiles, les nombres montent à l'écran. */
+export function NumbersSection() {
+  const stats = useStats()
   return (
-    <Section bg="inverse" className="flex flex-col gap-block">
+    <Section bg="alt" compact>
+      <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {stats.map((s, i) => {
+          const dark = i === 0 || i === 2
+          return (
+            <Reveal key={s.label} delay={i * 0.07} className={cn("flex flex-col gap-2 rounded-card p-5 sm:p-7", statTiles[i % statTiles.length])}>
+              <dd className="font-heading text-display leading-none font-bold">
+                <CountUp value={s.value} />
+              </dd>
+              <dt className={cn("text-small font-semibold", dark ? "text-surface" : "text-ink-muted")}>{s.label}</dt>
+            </Reveal>
+          )
+        })}
+      </dl>
+    </Section>
+  )
+}
+
+/** Sur le terrain : une grande photo et deux cartes. Date, chiffre, titre : rien d'autre. */
+export function FieldSection() {
+  const [lead, ...rest] = achievements
+  if (!lead) return null
+  return (
+    <Section bg="surface" className="flex flex-col gap-block">
       <SectionHeader
-        title={<>Sur le terrain, <span className="font-normal text-gehmit-light italic">pas seulement en ligne</span>.</>}
+        title={
+          <T k="home.field.title" />
+        }
         action={<ArrowLink to="/notre-impact">Notre impact</ArrowLink>}
       />
-      <div className="grid gap-block md:grid-cols-3">
-        {achievements.map((a) => (
-          <article key={a.title} className="flex flex-col gap-5">
+      <div className="grid gap-4 lg:grid-cols-12 lg:grid-rows-2">
+        <Reveal as="article" className="relative isolate flex min-h-[24rem] flex-col justify-end gap-2 overflow-hidden rounded-card p-6 text-surface sm:p-8 lg:col-span-5 lg:row-span-2">
+          {lead.photo ? (
+            <div aria-hidden className="absolute inset-0 -z-10 bg-inverse-soft">
+              <Photo photo={lead.photo} sizes="(min-width: 1024px) 40vw, 100vw" />
+              <div className="absolute inset-0 bg-linear-to-t from-inverse-deep via-inverse-deep/55 to-transparent" />
+            </div>
+          ) : null}
+          <span className="text-caption font-semibold text-surface">{lead.date}</span>
+          <span className="font-heading text-h1 leading-none font-bold">{lead.figure}</span>
+          <h3 className="max-w-xs text-body font-semibold">{lead.title}</h3>
+        </Reveal>
+
+        {rest.map((a, i) => (
+          <Reveal
+            as="article"
+            key={a.title}
+            delay={0.1 + i * 0.08}
+            className="flex items-center gap-5 rounded-card bg-surface-alt p-4 sm:gap-7 sm:p-5 lg:col-span-7"
+          >
             {a.photo ? (
-              <div className="aspect-[4/3] overflow-hidden bg-inverse-soft">
-                <Photo photo={a.photo} alt={a.title} sizes="(min-width: 768px) 33vw, 100vw" />
+              <div className="aspect-square size-28 shrink-0 overflow-hidden rounded-tile bg-inverse-soft sm:size-40">
+                <Photo photo={a.photo} sizes="160px" />
               </div>
             ) : null}
-            <div className="flex flex-col gap-2 border-t border-white/15 pt-4">
-              <span className="text-caption font-semibold text-surface/55">{a.date}</span>
-              <span className="tnum font-heading text-h2 leading-none font-semibold text-gehmit-light">
-                {a.figure}
-              </span>
-              <h3 className="pt-1 text-body font-semibold">{a.title}</h3>
-              <p className="text-small text-surface/70">{a.text}</p>
+            <div className="flex flex-col gap-1.5">
+              <span className="text-caption font-semibold text-ink-muted">{a.date}</span>
+              <span className="font-heading text-h2 leading-none font-bold text-gehmit">{a.figure}</span>
+              <h3 className="text-small font-semibold text-ink">{a.title}</h3>
             </div>
-          </article>
+          </Reveal>
         ))}
       </div>
     </Section>
@@ -47,7 +100,7 @@ export function AgendaAndReading({ upcoming, articles }: { upcoming: EventItem[]
   if (upcoming.length === 0 && !lead) return null
   const both = upcoming.length > 0 && lead
   return (
-    <Section className="grid gap-block lg:grid-cols-12">
+    <Section bg="alt" className="grid gap-block lg:grid-cols-12">
       {upcoming.length > 0 && (
         <div className={both ? "flex flex-col gap-group lg:col-span-5" : "flex flex-col gap-group lg:col-span-12"}>
           <SectionHeader title="À venir" action={<ArrowLink to="/evenements">Agenda</ArrowLink>} />
@@ -66,21 +119,26 @@ export function AgendaAndReading({ upcoming, articles }: { upcoming: EventItem[]
 
 function UpcomingList({ events }: { events: EventItem[] }) {
   return (
-    <ul className="flex flex-col border-t border-line-strong">
+    <ul className="flex flex-col gap-3">
       {events.map((e) => {
         const d = dateParts(e.date)
         return (
-          <li key={`${e.title}-${e.date}`} className="border-b border-line">
-            <Link to="/evenements" className="group grid grid-cols-[4rem_1fr] gap-4 py-5">
-              {d ? (
-                <span className="flex flex-col">
-                  <span className="tnum font-heading text-h2 leading-none font-semibold text-gehmit">{d.day}</span>
-                  <span className="pt-1 text-caption text-ink-muted">{d.monthShort}</span>
-                </span>
-              ) : (
-                <span className="text-caption font-semibold text-gehmit">Date à confirmer</span>
-              )}
-              <span className="flex flex-col gap-1">
+          <li key={`${e.title}-${e.date}`}>
+            <Link
+              to="/evenements"
+              className="group flex items-center gap-4 rounded-card bg-surface p-3 pr-5 transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-float motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+            >
+              <span className="flex size-16 shrink-0 flex-col items-center justify-center rounded-tile bg-surface-tint">
+                {d ? (
+                  <>
+                    <span className="tnum font-heading text-h3 leading-none font-bold text-gehmit">{d.day}</span>
+                    <span className="pt-1 text-caption font-semibold text-ink-muted">{d.monthShort}</span>
+                  </>
+                ) : (
+                  <CalendarDaysIcon aria-label="Date à confirmer" className="size-6 text-gehmit" />
+                )}
+              </span>
+              <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="text-body font-semibold text-ink group-hover:text-gehmit">{e.title}</span>
                 <span className="text-small text-ink-muted">{[e.time, e.location].filter(Boolean).join(" · ")}</span>
               </span>
@@ -94,70 +152,94 @@ function UpcomingList({ events }: { events: EventItem[] }) {
 
 function ReadingList({ lead, others }: { lead: ArticleSummary; others: ArticleSummary[] }) {
   return (
-    <>
-      <Link to={`/blog/${lead.slug}`} className="group grid gap-5 border-t border-line-strong pt-6 sm:grid-cols-[1.1fr_1fr]">
-        {lead.imageUrl ? (
-          <MediaImage
-            src={lead.imageUrl}
-            alt={lead.imageAlt ?? lead.title}
-            sizes="(min-width: 1024px) 30vw, 100vw"
-            frame="aspect-[4/3] overflow-hidden bg-line"
-            className="transition-transform duration-500 group-hover:scale-[1.02]"
-          />
-        ) : null}
-        <div className="flex flex-col gap-3">
-          <span className="text-caption text-ink-muted">
+    <div className="flex flex-col gap-3">
+      <Link
+        to={`/blog/${lead.slug}`}
+        className="group grid gap-5 rounded-card bg-surface p-3 transition-shadow duration-200 hover:shadow-float motion-reduce:transition-none sm:grid-cols-2 sm:items-center"
+      >
+        <ArticleImage article={lead} index={0} sizes="(min-width: 1024px) 24vw, 100vw" frame="aspect-[4/3] overflow-hidden rounded-tile bg-line" />
+        <div className="flex flex-col gap-2 p-2 sm:p-3">
+          <span className="text-caption font-semibold text-ink-muted">
             {[articleDate(lead), lead.category].filter(Boolean).join(" · ")}
           </span>
-          <span className="font-heading text-h3 font-semibold text-ink group-hover:text-gehmit">{lead.title}</span>
-          <p className="line-clamp-3 text-small text-ink-muted">{lead.excerpt}</p>
+          <span className="font-heading text-h3 font-bold text-ink group-hover:text-gehmit">{lead.title}</span>
         </div>
       </Link>
-      {others.map((a) => (
+      {others.map((a, i) => (
         <Link
           key={a.slug}
           to={`/blog/${a.slug}`}
-          className="group flex items-baseline justify-between gap-group border-t border-line pt-4"
+          className="group flex items-center gap-4 rounded-card bg-surface p-3 pr-5 transition-shadow duration-200 hover:shadow-float motion-reduce:transition-none"
         >
-          <span className="text-body font-semibold text-ink group-hover:text-gehmit">{a.title}</span>
-          <span className="shrink-0 text-caption text-ink-muted">{articleDate(a)}</span>
+          <ArticleImage article={a} index={i + 1} sizes="96px" frame="size-20 shrink-0 overflow-hidden rounded-tile bg-line" />
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="text-caption font-semibold text-ink-muted">{articleDate(a)}</span>
+            <span className="text-body font-semibold text-ink group-hover:text-gehmit">{a.title}</span>
+          </span>
+          <ArrowRightIcon aria-hidden className="size-4 shrink-0 text-ink-faint transition-transform group-hover:translate-x-0.5 group-hover:text-gehmit" />
         </Link>
       ))}
-    </>
+    </div>
   )
 }
 
-/** Les deux autres publics, côte à côte : entreprises et donateurs. */
+/** Entreprises et donateurs : deux grandes cartes, une sombre, une claire. */
 export function AudiencesSection() {
   return (
-    <section className="grid lg:grid-cols-2">
-      <div className="flex flex-col gap-group bg-surface px-gutter py-section lg:border-t lg:border-line lg:pl-edge">
-        <div className="flex flex-col gap-3">
-          <Heading>Vous recrutez ?</Heading>
-          <p className="max-w-md text-body text-ink-muted">
-            Des profils formés et suivis par l'équipe, présentés sans commission.
+    <Section bg="surface" className="grid gap-4 lg:grid-cols-2 lg:gap-6">
+      <Reveal className="flex flex-col gap-group rounded-card bg-inverse p-7 text-surface sm:p-10">
+        <ToneProvider tone="inverse">
+          <div className="flex flex-col gap-2">
+            <Heading size="h2">
+              <T k="home.recruit.title" />
+            </Heading>
+            <p className="max-w-sm text-body text-surface/90">
+              <T k="home.recruit.text" />
+            </p>
+          </div>
+        </ToneProvider>
+        <ul className="flex flex-wrap gap-2">
+          {forCompanies.map((o) => (
+            <li key={o.name}>
+              <Link
+                to={o.to}
+                className="inline-flex min-h-11 items-center rounded-tile bg-surface/12 px-5 text-small font-semibold transition-[background-color,transform] duration-150 hover:bg-surface/22 active:scale-[0.97] motion-reduce:transition-none"
+              >
+                {o.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-auto aspect-[16/9] overflow-hidden rounded-tile bg-inverse-soft">
+          <SitePhoto k="home.recruit.photo" alt="Entretien individuel lors d'un programme Gehmit" sizes="(min-width: 1024px) 40vw, 100vw" />
+        </div>
+      </Reveal>
+
+      <Reveal delay={0.08} className="flex flex-col gap-group rounded-card bg-surface-tint p-7 sm:p-10">
+        <div className="flex flex-col gap-2">
+          <Heading size="h2">
+            <T k="home.donate.title" />
+          </Heading>
+          <p className="max-w-sm text-body text-ink-muted">
+            <T k="home.donate.text" />
           </p>
         </div>
-        <LinkList items={forCompanies} className="max-w-md" />
-      </div>
-
-      <div className="flex flex-col gap-group bg-surface-tint px-gutter py-section lg:pr-edge">
-        <div className="flex flex-col gap-3">
-          <Heading>Un don finance un accompagnement.</Heading>
-          <p className="max-w-md text-body text-ink-muted">Mobile Money, carte ou virement, une fois ou chaque mois.</p>
-        </div>
-        <dl className="flex max-w-md flex-col border-t border-gehmit/30">
-          {donationEquivalences.map((e) => (
-            <div key={e.amount} className="flex items-baseline justify-between gap-4 border-b border-gehmit/20 py-4">
-              <dt className="text-body text-ink">{e.text}</dt>
-              <dd className="tnum font-heading text-h3 font-semibold text-ink">{e.amount}</dd>
+        <dl className="grid gap-2 sm:grid-cols-3">
+          {[1, 2, 3].map((n) => (
+            <div key={n} className="flex flex-col gap-1 rounded-tile bg-surface p-4">
+              <dd className="tnum font-heading text-h3 leading-none font-bold text-ink">
+                <T k={`donate.equiv.${n}.amount`} />
+              </dd>
+              <dt className="text-small text-ink-muted">
+                <T k={`donate.equiv.${n}.label`} />
+              </dt>
             </div>
           ))}
         </dl>
-        <CtaLink to="/don" arrow className="self-start">
+        <CtaLink to="/don" variant="donate" arrow className="self-start">
           Faire un don
         </CtaLink>
-      </div>
-    </section>
+      </Reveal>
+    </Section>
   )
 }

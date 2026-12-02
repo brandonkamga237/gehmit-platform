@@ -3,6 +3,7 @@ import { useAuth } from "@/lib/auth"
 import { LoginPage } from "@/pages/login"
 import { AdminLayout } from "@/layouts/admin-layout"
 import { DashboardPage } from "@/pages/dashboard"
+import { SitePage } from "@/pages/site"
 import {
   EventsPage,
   FormationsPage,
@@ -30,6 +31,7 @@ export default function App() {
         <Route path="articles/:id" element={<ArticleEditorPage />} />
         <Route element={<AdminLayout />}>
           <Route index element={<DashboardPage />} />
+          <Route path="site" element={<SitePage />} />
           <Route path="programmes" element={<ProgramsPage />} />
           <Route path="formations" element={<FormationsPage />} />
           <Route path="articles" element={<ArticlesPage />} />

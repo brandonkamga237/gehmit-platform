@@ -23,6 +23,8 @@ export interface RemoteContent {
   articles?: ArticleSummary[]
   events?: EventItem[]
   partners?: Partner[]
+  /** Textes et images personnalisés depuis l'onglet « Site » (clé du champ → valeur). */
+  site?: Record<string, string>
 }
 
 const CACHE_KEY = "gehmit-content-v1"

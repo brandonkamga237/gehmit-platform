@@ -1,8 +1,10 @@
 import { CtaButton } from "@/components/site/cta"
 import { useState } from "react"
 import { useSearchParams } from "react-router"
-import { MessageCircleIcon } from "lucide-react"
-import { contact, faq, whatsappUrl } from "@/data/content"
+import { MessageCircleIcon } from "@gehmit/ui/icons"
+import { faq } from "@/data/content"
+import { useContact, useWhatsappUrl } from "@/lib/site-content"
+import { T } from "@/components/site/editable"
 import { apiPost } from "@/lib/api"
 import { usePageMeta } from "@/lib/seo"
 import { Section } from "@/components/site/section"
@@ -36,6 +38,8 @@ const sujets = [
 ]
 
 export function ContactPage() {
+  const contact = useContact()
+  const whatsappUrl = useWhatsappUrl()
   usePageMeta("Contact", "Écrivez à l'équipe Gehmit : question sur un programme, mentorat, partenariat ou presse.")
   const [params] = useSearchParams()
   const initialSubject = params.get("objet")
@@ -72,11 +76,11 @@ export function ContactPage() {
     <div className="flex flex-col">
       <PageHero
         trail={[{ label: "Accueil", to: "/" }, { label: "Contact" }]}
-        title={<>Écrivez-<span className="accent-word">nous</span>.</>}
-        lede="Une personne de l'équipe vous répond sous 48 heures ouvrées. Pour une réponse rapide, WhatsApp reste le plus direct."
+        title={<T k="contact.hero.title" />}
+        lede={<T k="contact.hero.lede" />}
       />
 
-      <Section className="grid items-start gap-block lg:grid-cols-12">
+      <Section bg="alt" className="grid items-start gap-block lg:grid-cols-12">
         <div className="lg:col-span-7">
           {state === "sent" ? (
             <FormSuccess title="Message envoyé">
@@ -107,25 +111,27 @@ export function ContactPage() {
           )}
         </div>
 
-        <aside className="flex flex-col gap-block lg:sticky lg:top-24 lg:col-span-5">
+        <aside className="flex flex-col gap-block lg:sticky lg:top-28 lg:col-span-5">
           <div className="flex flex-col gap-4">
             <Heading size="h3">Directement</Heading>
             <dl className="flex flex-col border-t border-line-strong">
               <Row label="E-mail">
-                <a href={`mailto:${contact.email}`} className="hover:text-gehmit">{contact.email}</a>
+                <a href={`mailto:${contact.email}`} className="hover:text-gehmit"><T k="contact.info.email" /></a>
               </Row>
               <Row label="Téléphone">
-                <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="hover:text-gehmit">{contact.phone}</a>
+                <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="hover:text-gehmit"><T k="contact.info.phone" /></a>
               </Row>
-              <Row label="Adresse">{contact.city}</Row>
+              <Row label="Adresse">
+                <T k="contact.info.city" />
+              </Row>
             </dl>
             <a
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-12 items-center justify-center gap-2.5 rounded-sm bg-inverse text-small font-semibold text-surface transition-colors hover:bg-inverse-soft"
+              className="flex h-12 items-center justify-center gap-2.5 rounded-tile bg-inverse text-small font-semibold text-surface transition-colors hover:bg-inverse-soft"
             >
-              <MessageCircleIcon className="size-5 text-gehmit-light" strokeWidth={1.8} />
+              <MessageCircleIcon aria-hidden className="size-5 text-gehmit-light" />
               Écrire sur WhatsApp
             </a>
           </div>

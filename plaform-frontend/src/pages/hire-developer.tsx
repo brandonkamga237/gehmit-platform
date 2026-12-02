@@ -109,23 +109,20 @@ export function HireDeveloperPage() {
             <ArrowLink to="/partenaire">Autres façons de s'engager</ArrowLink>
           </>
         }
-        below={
-          <Container>
-            <ol className="grid border-t border-line-strong md:grid-cols-3">
-              {steps.map((s, i) => (
-                <li
-                  key={s.title}
-                  className="flex flex-col gap-2 border-line-strong py-7 max-md:border-b max-md:last:border-b-0 md:pr-8 md:[&:not(:first-child)]:border-l md:[&:not(:first-child)]:pl-8"
-                >
-                  <span className="tnum text-small font-semibold text-gehmit">{i + 1}</span>
-                  <span className="font-heading text-h3 font-semibold text-ink">{s.title}</span>
-                  <span className="text-body text-ink-muted">{s.text}</span>
-                </li>
-              ))}
-            </ol>
-          </Container>
-        }
       />
+
+      <div className="bg-surface">
+        <Container>
+          <ol className="grid gap-3 py-block md:grid-cols-3">
+            {steps.map((s) => (
+              <li key={s.title} className="flex flex-col gap-1.5 rounded-card bg-surface-alt p-5">
+                <span className="font-heading text-h3 font-bold text-ink">{s.title}</span>
+                <span className="text-body text-ink-muted">{s.text}</span>
+              </li>
+            ))}
+          </ol>
+        </Container>
+      </div>
 
       <FormSection
         id="besoin"

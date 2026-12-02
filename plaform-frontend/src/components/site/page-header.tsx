@@ -24,23 +24,24 @@ export function Breadcrumb({ trail }: { trail: { label: string; to?: string }[] 
   )
 }
 
-/** « Étape N du parcours · Verbe » pour une offre du parcours. */
+/** « Parcours · Verbe » : l'étape à laquelle appartient une offre, sans numéro. */
 export function StageLine({ offer }: { offer: string }) {
-  const i = parcours.findIndex((s) => s.offers.some((o) => o.name === offer || o.programSlug === offer))
-  if (i < 0) return null
+  const stage = parcours.find((s) => s.offers.some((o) => o.name === offer || o.programSlug === offer))
+  if (!stage) return null
   return (
     <p className="text-small text-ink-muted">
-      Étape {i + 1} du parcours ·{" "}
-      <Link to="/programmes" className="font-heading text-ink italic underline-offset-4 hover:underline">
-        {parcours[i].verb}
+      Parcours ·{" "}
+      <Link to="/programmes" className="font-heading font-bold text-ink underline-offset-4 hover:underline">
+        {stage.verb}
       </Link>
     </p>
   )
 }
 
 /**
- * En-tête de page : fil d'Ariane, titre éditorial, chapô, actions, et en
- * option un visuel (photo légendée) qui déborde à droite sur grand écran.
+ * En-tête de page compact : fil d'Ariane, titre, une ligne d'explication et
+ * les actions sur la même bande, soit ~150 px de haut. Le contenu de la page
+ * commence dans le premier écran ; aucun visuel ne prend la place du texte.
  */
 export function PageHero({
   trail,
@@ -48,7 +49,6 @@ export function PageHero({
   title,
   lede,
   actions,
-  aside,
   below,
   className,
 }: {
@@ -57,70 +57,42 @@ export function PageHero({
   title: ReactNode
   lede?: ReactNode
   actions?: ReactNode
-  aside?: ReactNode
   below?: ReactNode
   className?: string
 }) {
   return (
-    <section className={cn("overflow-x-clip bg-surface-alt", className)}>
-      <Container
-        className={cn(
-          "grid gap-block pt-block pb-block",
-          aside && "lg:grid-cols-12"
-        )}
-      >
-        <div
-          className={cn("flex flex-col gap-group", aside ? "lg:col-span-7" : "max-w-4xl")}>
+    <section className={cn("border-b border-line bg-surface-alt", className)}>
+      <Container className="flex flex-col gap-2 py-4 lg:py-5">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <Breadcrumb trail={trail} />
           {kicker}
-          <h1 className="font-heading text-display font-semibold text-ink">
-            {title}
-          </h1>
-          {lede ? (
-            <div className="max-w-xl text-lead text-ink/75">{lede}</div>
-          ) : null}
-          {actions ? <div className="flex flex-wrap items-center gap-x-group gap-y-item pt-1">{actions}</div> : null}
         </div>
-        {aside ? (
-          <div
-            className="lg:col-span-5 lg:bleed-r">
-            {aside}
+        <div className="flex flex-wrap items-end justify-between gap-x-block gap-y-3">
+          <div className="flex min-w-0 max-w-3xl flex-col gap-1.5">
+            <h1 className="font-heading text-h1 font-bold text-ink text-balance">{title}</h1>
+            {lede ? <div className="max-w-2xl text-body text-ink-muted">{lede}</div> : null}
           </div>
-        ) : null}
+          {actions ? <div className="flex flex-wrap items-center gap-x-group gap-y-item">{actions}</div> : null}
+        </div>
       </Container>
       {below}
     </section>
   )
 }
 
-/** Registre de chiffres ou de faits sous un en-tête (2 colonnes mobile, 4 desktop). */
+/** Registre de chiffres ou de faits sous un en-tête : une tuile par valeur (2 colonnes mobile, 4 desktop). */
 export function Ledger({ items }: { items: { label: string; value: string }[] }) {
   const dark = useTone() === "inverse"
-  const line = dark ? "border-white/15" : "border-line-strong"
   return (
     <Container>
-      <dl className={cn("grid grid-cols-2 border-t lg:grid-cols-4", line)}>
-        {items.map((f, i) => (
+      <dl className="grid grid-cols-2 gap-3 py-block lg:grid-cols-4">
+        {items.map((f) => (
           <div
             key={f.label}
-            className={cn(
-              "flex flex-col gap-1.5 py-6 pr-4",
-              i % 2 === 1 && cn("border-l pl-5", line),
-              i === 2 && cn("lg:border-l lg:pl-5", line),
-              i >= 2 && cn("max-lg:border-t", line)
-            )}
+            className={cn("flex flex-col gap-1 rounded-card p-5", dark ? "bg-surface/10" : "border border-line bg-surface")}
           >
-            <dt className={cn("order-2 text-small", dark ? "text-surface/65" : "text-ink-muted")}>
-              {f.label}
-            </dt>
-            <dd
-              className={cn(
-                "tnum order-1 font-heading text-h2 font-semibold",
-                dark ? "text-surface" : "text-ink"
-              )}
-            >
-              {f.value}
-            </dd>
+            <dd className={cn("tnum order-1 font-heading text-h2 font-bold", dark ? "text-surface" : "text-ink")}>{f.value}</dd>
+            <dt className={cn("order-2 text-small", dark ? "text-surface/80" : "text-ink-muted")}>{f.label}</dt>
           </div>
         ))}
       </dl>
@@ -137,7 +109,7 @@ export function InfoRows({ rows, className }: { rows: { title: string; text: Rea
     <dl className={cn("flex flex-col border-t border-line-strong", className)}>
       {rows.map((r) => (
         <div key={r.title} className="grid gap-block border-b border-line py-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-          <dt className="font-heading text-h3 font-semibold text-ink">{r.title}</dt>
+          <dt className="font-heading text-h3 font-bold text-ink">{r.title}</dt>
           <dd className="max-w-xl text-body text-ink/75">{r.text}</dd>
         </div>
       ))}

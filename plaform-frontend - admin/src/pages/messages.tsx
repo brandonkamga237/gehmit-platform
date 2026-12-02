@@ -9,7 +9,7 @@ import {
   ReplyIcon,
   SearchIcon,
   Trash2Icon,
-} from "lucide-react"
+} from "@gehmit/ui/icons"
 import { cn } from "@gehmit/ui/cn"
 import { PageHeader } from "@/components/admin/page-header"
 import { api } from "@/lib/api"

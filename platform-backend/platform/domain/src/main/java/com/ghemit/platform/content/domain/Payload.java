@@ -53,6 +53,12 @@ public final class Payload {
 		return new Payload(copy);
 	}
 
+	public Payload without(String key) {
+		Map<String, Object> copy = new LinkedHashMap<>(values);
+		copy.remove(key);
+		return copy.isEmpty() ? EMPTY : new Payload(copy);
+	}
+
 	public boolean isEmpty() {
 		return values.isEmpty();
 	}

@@ -384,36 +384,6 @@ export interface Partner {
 }
 
 
-export const stats = [
-  { value: "200+", label: "Étudiants encadrés" },
-  { value: "20+", label: "Reconversions" },
-  { value: "100+", label: "Stages et emplois" },
-  { value: "50+", label: "Formations", gold: true },
-]
-
-/** Ce que finance un don (repris sur l'accueil et la page Don). */
-export const donationEquivalences = [
-  { amount: "10 000 F", text: "Une séance de mentorat" },
-  { amount: "50 000 F", text: "Une place en formation" },
-  { amount: "200 000 F", text: "Un séminaire d'orientation" },
-]
-
-export interface Testimonial {
-  quote: string
-  name: string
-  place: string
-}
-
-/** Témoignages réels de bénéficiaires. */
-export const testimonials: Testimonial[] = [
-  {
-    quote:
-      "Lors d'une période difficile, j'ai eu la chance de bénéficier des conseils avisés de Gehmit, qui m'ont permis de mieux orienter mes études en informatique.",
-    name: "Michelle Gouet",
-    place: "Cameroun",
-  },
-]
-
 export interface Achievement {
   date: string
   title: string
@@ -447,23 +417,8 @@ export const achievements: Achievement[] = [
   },
 ]
 
-export interface ContactInfo {
-  email: string
-  phone: string
-  city: string
-}
-
-export const contact: ContactInfo = {
-  email: "info.gehmit@gmail.com",
-  phone: "+237 671 13 02 66",
-  city: "Douala, Cameroun",
-}
-
 /** URL de l'outil TechPath (application externe existante). */
 export const techpathUrl = "https://techpath.gehmit.org"
-
-/** Lien WhatsApp direct (wa.me). */
-export const whatsappUrl = "https://wa.me/237671130266"
 
 /** Statut d'un programme, seule partie de sa fiche administrable. */
 export interface ProgramStatusUpdate {

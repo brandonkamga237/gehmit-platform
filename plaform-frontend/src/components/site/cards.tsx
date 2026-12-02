@@ -2,52 +2,44 @@ import { Link } from "react-router"
 import { cn } from "@gehmit/ui/cn"
 import type { ArticleSummary } from "@/data/content"
 import { articleDate } from "@/data/remote"
-import { MediaImage } from "./photo"
+import { ArticleImage } from "./article-image"
 
 /**
- * Article de blog, à la manière d'une page de magazine : image, date et
- * rubrique, titre, chapô. `lead` = mise en avant sur deux colonnes.
+ * Carte d'article : image, rubrique et lecture, titre, chapô.
+ * `lead` = mise en avant sur deux colonnes.
  */
-export function ArticleCard({ article, lead = false }: { article: ArticleSummary; lead?: boolean }) {
-  const frame = cn("aspect-[4/3] overflow-hidden bg-line", lead && "lg:col-span-7 lg:aspect-[16/10]")
-  // Sans image, ou image supprimée de la médiathèque : la rubrique sur fond vert foncé.
-  const panel = (
-    <div className="flex h-full items-end bg-inverse p-6">
-      <span className="font-heading text-h3 text-surface/80 italic">{article.category || "Gehmit"}</span>
-    </div>
-  )
+export function ArticleCard({ article, lead = false, index }: { article: ArticleSummary; lead?: boolean; index?: number }) {
+  const meta = [articleDate(article), `${article.readingMinutes} min`].filter(Boolean).join(" · ")
   return (
     <Link
       to={`/blog/${article.slug}`}
-      className={cn("group grid min-w-0 grid-cols-1 gap-5", lead && "lg:grid-cols-12 lg:items-center gap-block")}
-    >
-      {article.imageUrl ? (
-        <MediaImage
-          src={article.imageUrl}
-          alt={article.imageAlt ?? article.title}
-          sizes={lead ? "(min-width: 1024px) 60vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
-          frame={frame}
-          className="transition-transform duration-500 group-hover:scale-[1.02]"
-          fallback={panel}
-        />
-      ) : (
-        <div className={frame}>{panel}</div>
+      className={cn(
+        "group grid min-w-0 grid-cols-1 gap-4 rounded-card border border-line bg-surface p-3 transition-shadow duration-200 hover:shadow-float motion-reduce:transition-none",
+        lead && "lg:grid-cols-12 lg:items-center lg:gap-block lg:p-4"
       )}
-      <div className={cn("flex flex-col gap-3", lead && "lg:col-span-5")}>
-        <span className="text-small text-ink-muted">
-          {[articleDate(article), article.category, `${article.readingMinutes} min`].filter(Boolean).join(" · ")}
+    >
+      <ArticleImage
+        article={article}
+        index={index}
+        sizes={lead ? "(min-width: 1024px) 55vw, 100vw" : "(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"}
+        frame={cn("aspect-[16/10] overflow-hidden rounded-tile bg-line", lead && "lg:col-span-7")}
+      />
+      <div className={cn("flex flex-col gap-2.5 p-2", lead && "lg:col-span-5 lg:p-4")}>
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-ink-muted">
+          {article.category ? (
+            <span className="rounded-tile bg-surface-tint px-2.5 py-1 font-semibold text-ink">{article.category}</span>
+          ) : null}
+          {meta}
         </span>
         <span
           className={cn(
-            "font-heading leading-[1.2] font-semibold text-ink decoration-1 underline-offset-4 [overflow-wrap:anywhere] group-hover:underline",
-            lead ? "text-h3" : "text-h3"
+            "font-heading leading-[1.2] font-bold text-ink [overflow-wrap:anywhere] group-hover:text-gehmit",
+            lead ? "text-h2" : "text-h3"
           )}
         >
           {article.title}
         </span>
-        <p className={cn("leading-relaxed text-ink/70", lead ? "text-body" : "line-clamp-3 text-body")}>
-          {article.excerpt}
-        </p>
+        <p className={cn("text-body text-ink-muted", lead ? "line-clamp-4" : "line-clamp-3")}>{article.excerpt}</p>
       </div>
     </Link>
   )

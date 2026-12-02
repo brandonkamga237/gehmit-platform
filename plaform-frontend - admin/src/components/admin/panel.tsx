@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { Link } from "react-router"
-import { ArrowRightIcon } from "lucide-react"
+import { ArrowRightIcon } from "@gehmit/ui/icons"
 import { cn } from "@gehmit/ui/cn"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@gehmit/ui/components/card"
 

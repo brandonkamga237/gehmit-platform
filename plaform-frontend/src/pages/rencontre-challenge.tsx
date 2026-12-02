@@ -80,13 +80,12 @@ export function RencontreChallengePage() {
       {/* La journée, en trois temps */}
       <Section bg="inverse" className="flex flex-col gap-block">
         <Heading>
-          Une journée, <span className="font-normal text-gehmit-light italic">trois temps</span>.
+          Une journée, <span className="text-gehmit-light">trois temps</span>.
         </Heading>
         <ol className="grid gap-block md:grid-cols-3">
-          {day.map((d, i) => (
+          {day.map((d) => (
             <li key={d.title} className="flex flex-col gap-3 border-t border-white/15 pt-6">
-              <span className="tnum text-small font-semibold text-gehmit-light">{String(i + 1).padStart(2, "0")}</span>
-              <span className="font-heading text-h2 italic">{d.title}</span>
+              <span className="font-heading text-h2">{d.title}</span>
               <p className="text-body text-surface/70">{d.text}</p>
             </li>
           ))}

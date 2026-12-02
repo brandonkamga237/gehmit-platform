@@ -8,6 +8,7 @@ import com.ghemit.platform.content.domain.ContentItemRepository;
 import com.ghemit.platform.content.domain.ContentType;
 import com.ghemit.platform.content.domain.Event;
 import com.ghemit.platform.content.domain.Payload;
+import com.ghemit.platform.content.domain.SiteContent;
 import com.ghemit.platform.shared.domain.EntityNotFoundException;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
@@ -36,7 +37,8 @@ public class PublicContentService implements PublicContentQuery {
 						.map(item -> Article.summary(item.payload()))
 						.toList(),
 				events(),
-				payloads(ContentType.PARTNER));
+				payloads(ContentType.PARTNER),
+				site());
 	}
 
 	@Override
@@ -65,6 +67,13 @@ public class PublicContentService implements PublicContentQuery {
 				.sorted(Event.calendar(today))
 				.map(item -> Event.view(item.payload(), today))
 				.toList();
+	}
+
+	/** Textes et images personnalisés du site : les champs absents gardent la valeur codée dans le site. */
+	private Map<String, String> site() {
+		return SiteContent.entries(repository.findByTypeAndSlug(ContentType.SETTING, SiteContent.SLUG)
+				.map(ContentItem::payload)
+				.orElse(Payload.empty()));
 	}
 
 	private List<Map<String, Object>> payloads(ContentType type) {
