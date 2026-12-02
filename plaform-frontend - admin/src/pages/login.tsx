@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { LogInIcon, TriangleAlertIcon } from "lucide-react"
+import { LogInIcon, TriangleAlertIcon } from "@gehmit/ui/icons"
 import { useAuth } from "@/lib/auth"
 import { Button } from "@gehmit/ui/components/button"
 import { Input } from "@gehmit/ui/components/input"

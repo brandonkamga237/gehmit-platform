@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { ImageIcon } from "lucide-react"
+import { ImageIcon } from "@gehmit/ui/icons"
 import { cn } from "@gehmit/ui/cn"
 import { mediaSrc } from "@/lib/api"
 import type { EditorBlock } from "./model"

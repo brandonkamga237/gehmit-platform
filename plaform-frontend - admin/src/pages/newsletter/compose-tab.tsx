@@ -11,7 +11,7 @@ import {
   SaveIcon,
   SendIcon,
   TypeIcon,
-} from "lucide-react"
+} from "@gehmit/ui/icons"
 import { cn } from "@gehmit/ui/cn"
 import { sourceLabel } from "@/lib/newsletter"
 import { Button } from "@gehmit/ui/components/button"
@@ -193,7 +193,7 @@ function MarkdownToolbar({ insert }: { insert: (before: string, after?: string, 
       ))}
       <span className="mx-1 h-5 w-px bg-border" />
       <Select value="" onValueChange={(v) => v && insert(`{{${v}}}`)}>
-        <SelectTrigger className="h-7 w-auto gap-1.5 border-0 bg-transparent text-caption shadow-none">
+        <SelectTrigger aria-label="Insérer une variable" className="h-7 w-auto gap-1.5 border-0 bg-transparent text-caption shadow-none">
           <TypeIcon className="size-3.5" />
           <SelectValue placeholder="Variable" />
         </SelectTrigger>

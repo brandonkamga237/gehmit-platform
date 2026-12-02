@@ -20,6 +20,14 @@ import {
 import { StatusSelect } from "./status-select"
 
 /** Détail d'une candidature : statut, triage, réponses au formulaire, note interne. */
+/** Ordre de lecture : l'identité et le contact d'abord ; les champs vides ne sont pas affichés. */
+const FORM_ORDER = ["prenom", "nom", "email", "tel", "domaine", "situation", "motivation"]
+function formEntries(form: Record<string, unknown>): [string, unknown][] {
+  const filled = Object.entries(form).filter(([, v]) => !(v == null || v === "" || (Array.isArray(v) && v.length === 0)))
+  const rank = (k: string) => (FORM_ORDER.includes(k) ? FORM_ORDER.indexOf(k) : FORM_ORDER.length)
+  return filled.sort(([a], [b]) => rank(a) - rank(b))
+}
+
 export function CandidatureDrawer({
   candidature: c,
   triage,
@@ -148,9 +156,9 @@ function DrawerContent({
 
         {/* Données du formulaire */}
         <dl className="flex flex-col gap-2.5 rounded-lg border p-4">
-          {Object.entries(c.form).map(([k, v]) => (
-            <div key={k} className="grid grid-cols-[160px_1fr] gap-3 text-small">
-              <dt className="font-semibold">{fieldLabel(k)}</dt>
+          {formEntries(c.form).map(([k, v]) => (
+            <div key={k} className="grid grid-cols-1 gap-0.5 text-small sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-3">
+              <dt className="font-semibold text-ink-muted sm:text-ink">{fieldLabel(k)}</dt>
               {k === "cvUrl" && typeof v === "string" && v ? (
                 <dd>
                   <button
@@ -166,7 +174,7 @@ function DrawerContent({
                   </button>
                 </dd>
               ) : (
-                <dd className="whitespace-pre-wrap break-words">
+                <dd className="min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere]">
                   {Array.isArray(v) ? v.join(", ") : String(v ?? "—")}
                 </dd>
               )}

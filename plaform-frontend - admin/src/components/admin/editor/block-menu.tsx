@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react"
-import { ArrowDownIcon, ArrowUpIcon, Trash2Icon } from "lucide-react"
+import { ArrowDownIcon, ArrowUpIcon, Trash2Icon } from "@gehmit/ui/icons"
 import { cn } from "@gehmit/ui/cn"
 
 /** Menu d'un bloc (poignée de la marge) : monter, descendre, supprimer. Se ferme au clic extérieur. */

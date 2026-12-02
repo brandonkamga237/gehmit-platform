@@ -19,11 +19,11 @@ function EventRow({ event }: { event: EventItem }) {
       <div className="flex items-baseline gap-3 lg:col-span-2 lg:flex-col lg:gap-1">
         {d ? (
           <>
-            <span className="tnum font-heading text-display leading-none font-semibold text-gehmit">{d.day}</span>
+            <span className="tnum font-heading text-display leading-none font-bold text-gehmit">{d.day}</span>
             <span className="text-small text-ink">{`${d.month} ${d.year}`}</span>
           </>
         ) : (
-          <span className="font-heading text-h3 text-gehmit italic">Date à confirmer</span>
+          <span className="font-heading text-h3 text-gehmit">Date à confirmer</span>
         )}
       </div>
       <div className={cn("flex flex-col gap-4", event.imageUrl ? "lg:col-span-5" : "lg:col-span-8")}>
@@ -31,7 +31,7 @@ function EventRow({ event }: { event: EventItem }) {
           {cancelled && (
             <span className="w-fit bg-line px-2.5 py-1 text-caption font-semibold text-ink">Annulé</span>
           )}
-          <h2 className={cn("font-heading text-h2 font-semibold text-ink", cancelled && "line-through decoration-1")}>
+          <h2 className={cn("font-heading text-h2 font-bold text-ink", cancelled && "line-through decoration-1")}>
             {event.title}
           </h2>
           <p className="text-body text-ink-muted">{[event.time, event.location].filter(Boolean).join(" · ")}</p>

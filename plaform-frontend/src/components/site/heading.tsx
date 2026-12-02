@@ -10,7 +10,7 @@ const sizes = {
 } as const
 
 /**
- * Titre éditorial (Lora, demi-gras). La couleur suit le fond : encre sur fond
+ * Titre (Plus Jakarta Sans, gras). La couleur suit le fond : encre sur fond
  * clair, blanc sur fond sombre. `size` découple l'apparence du niveau (`as`).
  */
 export function Heading({
@@ -32,7 +32,7 @@ export function Heading({
     <Tag
       id={id}
       className={cn(
-        "font-heading font-semibold",
+        "font-heading font-bold",
         sizes[s],
         tone === "inverse" ? "text-surface" : "text-ink",
         className

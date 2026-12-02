@@ -109,7 +109,7 @@ export function FormationsPage() {
                   )}
                 >
                   <div className="flex flex-col gap-1">
-                    <span className={cn("font-heading text-h3 font-semibold", done ? "text-ink-muted" : "text-ink")}>
+                    <span className={cn("font-heading text-h3 font-bold", done ? "text-ink-muted" : "text-ink")}>
                       {f.name}
                     </span>
                     <span className="text-small text-ink-muted">{f.category}</span>

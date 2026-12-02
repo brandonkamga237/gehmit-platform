@@ -1,114 +1,104 @@
-import { contact } from "@/data/content"
-import { Figure } from "@/components/site/photo"
-import { Container, Section } from "@/components/site/section"
+import { useContact } from "@/lib/site-content"
+import { SitePhoto, T } from "@/components/site/editable"
+import { Photo } from "@/components/site/photo"
+import { Section } from "@/components/site/section"
 import { ArrowLink, CtaLink } from "@/components/site/cta"
 import { PageHero } from "@/components/site/page-header"
 import { usePageMeta } from "@/lib/seo"
 import { Heading } from "@/components/site/heading"
+import { Reveal } from "@/components/site/reveal"
 
-/** Les trois verbes de Gehmit, tels qu'ils figurent sur ses supports. */
+/** Les trois verbes de Gehmit, tels qu'ils figurent sur ses supports (les photos sont des illustrations fixes). */
 const missions = [
-  {
-    verb: "Former",
-    text: "Des sessions courtes et pratiques, animées par des professionnels en exercice : data, développement web, IA appliquée.",
-  },
-  {
-    verb: "Inspirer",
-    text: "Rendre lisibles les métiers, les formations et les débouchés réels, en faisant entrer les jeunes dans les entreprises.",
-  },
-  {
-    verb: "Connecter",
-    text: "Mentorat, stages et mise en relation directe avec les entreprises partenaires, jusqu'au premier emploi.",
-  },
-]
+  { verb: "Former", n: 1, photo: "paei-2026-atelier" },
+  { verb: "Inspirer", n: 2, photo: "seminaire-presentation" },
+  { verb: "Connecter", n: 3, photo: "seminaire-echange" },
+] as const
 
 export function AboutPage() {
+  const contact = useContact()
   usePageMeta("À propos", "Qui est Gehmit : mission, méthode et programmes au service des carrières numériques au Cameroun.")
   return (
     <div className="flex flex-col">
       <PageHero
         trail={[{ label: "Accueil", to: "/" }, { label: "À propos" }]}
-        title={<>Réduire la part de <span className="accent-word">hasard</span> dans une carrière tech.</>}
-        lede="Gehmit est une organisation à but non lucratif basée à Douala. Nous informons, formons et orientons les jeunes et les professionnels qui veulent construire une carrière dans le numérique, et nous facilitons leur insertion."
-        aside={
-          <Figure
-            photo="seminaire-salle"
-            alt="Salle comble pendant le séminaire Gehmit de septembre 2025"
-            priority
-            sizes="(min-width: 1024px) 45vw, 100vw"
-            frameClassName="aspect-[4/3] lg:aspect-auto lg:h-[460px]"
-          />
-        }
+        title={<T k="about.hero.title" />}
+        lede={<T k="about.hero.lede" />}
       />
 
       {/* Pourquoi */}
-      <Section className="grid gap-block lg:grid-cols-12">
-        <Heading className="lg:col-span-4">
-          Pourquoi Gehmit existe
-        </Heading>
-        <div className="flex max-w-text flex-col gap-group lg:col-span-8">
-          <p className="font-heading text-h2 text-ink">
-            Le numérique crée des emplois plus vite qu'il ne crée de repères.
+      <Section className="grid items-center gap-block lg:grid-cols-12">
+        <div className="flex flex-col gap-group lg:col-span-6">
+          <Heading>
+            <T k="about.why.title" />
+          </Heading>
+          <p className="font-heading text-h3 font-bold text-ink">
+            <T k="about.why.lead" />
           </p>
-          <p className="text-body text-ink/75">
-            En Afrique centrale, un étudiant qui s'y intéresse découvre rarement l'étendue réelle
-            des métiers, et ceux qui ont un objectif précis avancent souvent seuls.
+          <p className="max-w-text text-body text-ink-muted">
+            <T k="about.why.text" />
           </p>
-          <p className="text-body text-ink/75">
-            Nous mettons en face de ces personnes des professionnels expérimentés, un cadre de
-            formation et un réseau d'entreprises. Le reste dépend d'elles.
-          </p>
+        </div>
+        <div className="lg:col-span-6">
+          <div className="aspect-[4/3] overflow-hidden rounded-card bg-line">
+            <SitePhoto k="about.why.photo" alt="" sizes="(min-width: 1024px) 45vw, 100vw" />
+          </div>
         </div>
       </Section>
 
       {/* Former. Inspirer. Connecter. */}
-      <Section bg="inverse" className="grid gap-block md:grid-cols-3">
-        {missions.map((m, i) => (
-          <div key={m.verb} className="flex flex-col gap-4 border-t border-white/15 pt-6">
-            <span className="tnum text-small font-semibold text-gehmit-light">{String(i + 1).padStart(2, "0")}</span>
-            <span className="font-heading text-display leading-none font-normal italic">
-              {m.verb}.
-            </span>
-            <p className="max-w-xs text-body text-surface/70">{m.text}</p>
-          </div>
-        ))}
+      <Section bg="alt" className="flex flex-col gap-block">
+        <Heading>
+          <T k="about.methods.title" />
+        </Heading>
+        <ul className="grid gap-4 md:grid-cols-3">
+          {missions.map((m, i) => (
+            <Reveal as="li" key={m.verb} delay={i * 0.08} className="flex">
+              <article className="flex w-full flex-col overflow-hidden rounded-card bg-surface">
+                <div className="aspect-[16/10] overflow-hidden bg-line">
+                  <Photo photo={m.photo} alt="" sizes="(min-width: 768px) 30vw, 100vw" />
+                </div>
+                <div className="flex flex-col gap-2 p-6">
+                  <h3 className="font-heading text-h2 font-bold text-ink">{m.verb}</h3>
+                  <p className="text-body text-ink-muted">
+                    <T k={`about.method${m.n}.text`} />
+                  </p>
+                </div>
+              </article>
+            </Reveal>
+          ))}
+        </ul>
       </Section>
 
       {/* Suite logique */}
-      <section className="bg-surface-alt">
-        <Container>
-          <div className="grid gap-px bg-line-strong md:grid-cols-2">
-          <div className="flex flex-col gap-5 bg-surface-alt py-section md:pr-10">
-            <Heading>
-              Vous cherchez votre voie ?
-            </Heading>
-            <p className="max-w-md text-body text-ink-muted">
-              Le parcours Gehmit commence où vous en êtes : orientation, formation, accompagnement
-              ou insertion.
-            </p>
-            <CtaLink to="/programmes" arrow className="self-start">
-              Voir le parcours
-            </CtaLink>
-          </div>
-          <div className="flex flex-col gap-5 bg-surface-alt py-section md:pl-10">
-            <Heading>
-              Entreprises et institutions
-            </Heading>
-            <p className="max-w-md text-body text-ink-muted">
-              Stages, mécénat de compétences, matériel ou salles : quatre façons de contribuer,
-              aucune n'exige un budget.
-            </p>
-            <ArrowLink to="/partenaire">Devenir partenaire</ArrowLink>
-            <p className="pt-2 text-small text-ink-muted">
-              Ou écrivez-nous :{" "}
-              <a href={`mailto:${contact.email}`} className="font-semibold text-ink hover:text-gehmit">
-                {contact.email}
-              </a>
-            </p>
-          </div>
-          </div>
-        </Container>
-      </section>
+      <Section className="grid gap-4 lg:grid-cols-2 lg:gap-6">
+        <Reveal className="flex flex-col gap-group rounded-card bg-surface-tint p-7 sm:p-10">
+          <Heading size="h2">
+            <T k="about.cta1.title" />
+          </Heading>
+          <p className="max-w-md text-body text-ink-muted">
+            <T k="about.cta1.text" />
+          </p>
+          <CtaLink to="/programmes" arrow className="self-start">
+            Voir le parcours
+          </CtaLink>
+        </Reveal>
+        <Reveal delay={0.08} className="flex flex-col gap-group rounded-card bg-surface-alt p-7 sm:p-10">
+          <Heading size="h2">
+            <T k="about.cta2.title" />
+          </Heading>
+          <p className="max-w-md text-body text-ink-muted">
+            <T k="about.cta2.text" />
+          </p>
+          <ArrowLink to="/partenaire">Devenir partenaire</ArrowLink>
+          <p className="text-small text-ink-muted">
+            Ou écrivez-nous :{" "}
+            <a href={`mailto:${contact.email}`} className="font-semibold text-ink hover:text-gehmit">
+              {contact.email}
+            </a>
+          </p>
+        </Reveal>
+      </Section>
     </div>
   )
 }

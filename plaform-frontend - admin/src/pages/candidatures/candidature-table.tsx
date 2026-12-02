@@ -1,4 +1,4 @@
-import { ArchiveIcon, CheckSquareIcon, MailOpenIcon, SquareIcon, XIcon } from "lucide-react"
+import { ArchiveIcon, CheckSquareIcon, MailOpenIcon, SquareIcon, XIcon } from "@gehmit/ui/icons"
 import { cn } from "@gehmit/ui/cn"
 import type { Candidature, CandidatureStatus } from "@/lib/types"
 import { candidateEmail, candidateName, fmtDate, programLabel } from "@/lib/inbox"

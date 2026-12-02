@@ -24,10 +24,58 @@
     content: "";
     @apply h-px w-8 bg-current;
   }
-  /* Italique éditoriale pour le mot-clé d'un titre. */
+  /* Mot-clé d'un titre : même graisse, couleur de marque. */
   .accent-word {
-    font-style: italic;
-    font-weight: 400;
     color: var(--color-gehmit);
   }
+}
+
+/* Menu mobile : les tuiles du parcours montent en cascade à l'ouverture. */
+@keyframes menu-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Bandeau des partenaires : défilement continu, figé au survol, au focus ou à la demande. */
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  animation: marquee var(--marquee-duration, 40s) linear infinite;
+}
+.marquee[data-paused="true"] .marquee-track,
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+}
+
+/* Onglet « Site » du back office : les champs modifiables sont surlignés, au clic ils s'ouvrent dans l'éditeur. */
+html[data-site-edit] [data-site-field][data-kind="text"] {
+  cursor: pointer;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--color-gehmit) 10%, transparent);
+  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px color-mix(in srgb, var(--color-gehmit) 70%, transparent);
+  transition: background-color 0.15s, box-shadow 0.15s;
+}
+html[data-site-edit] [data-site-field][data-kind="text"]:hover,
+html[data-site-edit] [data-site-field][data-kind="text"][data-selected] {
+  background: color-mix(in srgb, var(--color-gehmit) 22%, transparent);
+  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-gehmit);
+}
+html[data-site-edit] [data-site-field][data-kind="image"] img {
+  cursor: pointer;
+  outline: 3px dashed var(--color-surface);
+  outline-offset: -6px;
+  box-shadow: inset 0 0 0 3px var(--color-gehmit);
+}
+html[data-site-edit] [data-site-field][data-kind="image"]:hover img,
+html[data-site-edit] [data-site-field][data-kind="image"][data-selected] img {
+  outline-style: solid;
+  filter: brightness(0.9);
+}
+html[data-site-edit] [data-site-field][data-kind="badge"][data-selected] {
+  box-shadow: 0 0 0 3px var(--color-gehmit);
 }

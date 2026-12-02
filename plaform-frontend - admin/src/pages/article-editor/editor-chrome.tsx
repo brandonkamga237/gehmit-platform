@@ -1,6 +1,6 @@
 import type { MouseEvent, ReactNode } from "react"
 import { Link } from "react-router"
-import { ArrowLeftIcon, EyeIcon, PencilLineIcon, SlidersHorizontalIcon } from "lucide-react"
+import { ArrowLeftIcon, EyeIcon, PencilLineIcon, SlidersHorizontalIcon } from "@gehmit/ui/icons"
 import { cn } from "@gehmit/ui/cn"
 import type { ArticleEditor, LocalCopy } from "./use-article-doc"
 

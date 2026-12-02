@@ -1,5 +1,5 @@
 import { useRef } from "react"
-import { ImagePlusIcon } from "lucide-react"
+import { ImagePlusIcon } from "@gehmit/ui/icons"
 import { mediaSrc } from "@/lib/api"
 import { Canvas } from "@/components/admin/editor/canvas"
 import { OverlayButton } from "@/components/admin/editor/blocks"

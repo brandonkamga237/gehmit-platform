@@ -1,12 +1,33 @@
 import { Link } from "react-router"
 import { usePrograms } from "@/data/remote"
 import { parcours } from "@/data/parcours"
+import type { ProgramStatus } from "@/data/content"
+import type { PhotoName } from "@/data/photos"
 import { usePageMeta } from "@/lib/seo"
 import { PageHero } from "@/components/site/page-header"
 import { Container } from "@/components/site/section"
 import { ArrowLink, CtaLink } from "@/components/site/cta"
 import { StatusDot } from "@/components/site/status-pill"
+import { Photo } from "@/components/site/photo"
 import { Heading } from "@/components/site/heading"
+import { Reveal } from "@/components/site/reveal"
+import { T } from "@/components/site/editable"
+
+/** Photo institutionnelle des offres qui n'ont pas de fiche programme (illustration, sans légende). */
+const offerPhotos: Record<string, PhotoName> = {
+  TechPath: "seminaire-presentation",
+  Caravanes: "seminaire-salle",
+  "Junior Builders": "paei-2026-salle",
+  "Rencontre Challenge": "seminaire-remise",
+}
+
+/** Libellé court de l'état ; la phrase complète (dates) est sur la fiche du programme. */
+const shortStatus: Record<ProgramStatus, string> = {
+  open: "Candidatures ouvertes",
+  soon: "Bientôt",
+  closed: "Fermé",
+  archived: "Archivé",
+}
 
 export function ProgrammesPage() {
   const programs = usePrograms()
@@ -16,21 +37,18 @@ export function ProgrammesPage() {
     <div className="flex flex-col">
       <PageHero
         trail={[{ label: "Accueil", to: "/" }, { label: "Programmes" }]}
-        title={<>Quatre étapes, <span className="accent-word">une seule direction</span>.</>}
-        lede="De la découverte des métiers au premier emploi. Commencez par l'étape qui vous ressemble : la candidature est directe, sans compte à créer, et la plupart des programmes sont gratuits."
+        title={<T k="programmes.hero.title" />}
+        lede={<T k="programmes.hero.lede" />}
         below={
           <Container>
-            <nav aria-label="Étapes" className="grid grid-cols-2 gap-px border-y border-line-strong bg-line-strong sm:grid-cols-4">
-              {parcours.map((s, i) => (
+            <nav aria-label="Étapes du parcours" className="flex flex-wrap gap-2 pb-block">
+              {parcours.map((s) => (
                 <a
                   key={s.id}
                   href={`#${s.id}`}
-                  className="group flex items-baseline gap-2.5 bg-surface-alt py-5 pr-3 transition-colors hover:bg-surface [&:not(:nth-child(2n+1))]:pl-5 sm:[&:not(:first-child)]:pl-5"
+                  className="inline-flex min-h-11 items-center rounded-tile border border-line-strong bg-surface px-5 text-small font-semibold text-ink transition-[border-color,background-color] duration-150 hover:border-gehmit hover:bg-surface-tint motion-reduce:transition-none"
                 >
-                  <span className="tnum text-small font-semibold text-gehmit">{i + 1}</span>
-                  <span className="font-heading text-h3 text-ink italic group-hover:text-gehmit">
-                    {s.verb}
-                  </span>
+                  {s.verb}
                 </a>
               ))}
             </nav>
@@ -39,60 +57,64 @@ export function ProgrammesPage() {
       />
 
       {parcours.map((stage, i) => (
-        <section
-          key={stage.id}
-          id={stage.id}
-          className={"scroll-mt-20 " + (i % 2 === 0 ? "bg-surface" : "bg-surface-alt")}
-        >
+        <section key={stage.id} id={stage.id} className={"scroll-mt-20 " + (i % 2 === 0 ? "bg-surface" : "bg-surface-alt")}>
           <Container className="grid gap-block py-section lg:grid-cols-12">
-            <div className="flex flex-col gap-3 lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
-              <span className="tnum font-heading text-display leading-none font-semibold text-gehmit/80">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <Heading className="font-normal italic">{stage.verb}</Heading>
-              <p className="max-w-xs text-body text-ink-muted">{stage.text}</p>
+            <div className="flex flex-col gap-3 lg:sticky lg:top-28 lg:col-span-3 lg:self-start">
+              <Heading>{stage.verb}</Heading>
+              <p className="max-w-xs text-body text-ink-muted">
+                <T k={`programmes.stage.${stage.id}.text`} />
+              </p>
             </div>
 
-            <ul className="flex flex-col border-t border-line-strong lg:col-span-8">
-              {stage.offers.map((o) => {
+            <ul className="grid gap-4 sm:grid-cols-2 lg:col-span-9">
+              {stage.offers.map((o, k) => {
                 const p = programs.find((x) => x.slug === o.programSlug)
                 const closed = p?.status === "closed" || p?.status === "archived"
+                const photo = p?.photo ?? offerPhotos[o.name]
                 return (
-                  <li key={o.name} className="flex flex-col gap-4 border-b border-line-strong py-8">
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-                      <Link
-                        to={o.to}
-                        className="font-heading text-h2 font-semibold text-ink transition-colors hover:text-gehmit"
-                      >
-                        {o.name}
-                      </Link>
-                      {p && (
-                        <span className="flex items-center gap-2 text-small font-semibold text-ink">
-                          <StatusDot status={p.status} />
-                          {p.statusLabel}
-                        </span>
-                      )}
-                    </div>
-                    <p className="max-w-xl text-body text-ink/75">
-                      {p?.description ?? o.line}
-                    </p>
-                    {p?.meta?.length ? (
-                      <ul className="flex flex-wrap gap-x-2 gap-y-1 text-small text-ink-muted">
-                        {p.meta.map((m, k) => (
-                          <li key={m} className="flex items-center gap-2">
-                            {k > 0 && <span aria-hidden className="text-line-strong">·</span>}
-                            {m}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : null}
-                    <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-1">
-                      {p && p.detail && !p.primaryCta.disabled && !closed ? (
-                        <CtaLink to={p.primaryCta.to}>{p.primaryCta.label}</CtaLink>
+                  <Reveal as="li" key={o.name} delay={k * 0.06} className="flex">
+                    <article className="group flex w-full flex-col overflow-hidden rounded-card border border-line bg-surface transition-shadow duration-200 hover:shadow-float motion-reduce:transition-none">
+                      {photo ? (
+                        <div className="aspect-[16/10] overflow-hidden bg-line">
+                          <Photo
+                            photo={photo}
+                            alt={p?.photoAlt ?? ""}
+                            sizes="(min-width: 1024px) 32vw, (min-width: 640px) 45vw, 100vw"
+                            className="transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
+                          />
+                        </div>
                       ) : null}
-                      <ArrowLink to={o.to}>{p?.detail ? "Le programme en détail" : closed ? "M'avertir à l'ouverture" : "Découvrir"}</ArrowLink>
-                    </div>
-                  </li>
+                      <div className="flex flex-1 flex-col gap-3 p-5">
+                        {p && (
+                          <span className="flex items-center gap-2 text-small font-semibold text-ink">
+                            <StatusDot status={p.status} />
+                            {shortStatus[p.status]}
+                          </span>
+                        )}
+                        <h3 className="font-heading text-h3 font-bold text-ink">
+                          <Link to={o.to} className="transition-colors hover:text-gehmit">
+                            {o.name}
+                          </Link>
+                        </h3>
+                        <p className="line-clamp-3 text-body text-ink-muted">{p?.description ?? o.line}</p>
+                        {p?.meta?.length ? (
+                          <ul className="flex flex-wrap gap-1.5">
+                            {p.meta.slice(0, 3).map((m) => (
+                              <li key={m} className="rounded-tile bg-surface-alt px-2.5 py-1 text-caption font-medium text-ink-muted">
+                                {m}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : null}
+                        <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-3">
+                          {p && p.detail && !p.primaryCta.disabled && !closed ? (
+                            <CtaLink to={p.primaryCta.to}>{p.primaryCta.label}</CtaLink>
+                          ) : null}
+                          <ArrowLink to={o.to}>{p?.detail ? "Détails" : closed ? "M'avertir" : "Découvrir"}</ArrowLink>
+                        </div>
+                      </div>
+                    </article>
+                  </Reveal>
                 )
               })}
             </ul>

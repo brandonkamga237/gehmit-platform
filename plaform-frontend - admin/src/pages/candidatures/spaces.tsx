@@ -57,7 +57,7 @@ export function SpaceSelect({ domain, onSelect }: { domain: string; onSelect: (d
       onValueChange={(v) => onSelect(v ?? "all")}
       items={{ all: ALL_LABEL, ...Object.fromEntries(ALL_KEYS.map((k) => [k, programLabel(k)])) }}
     >
-      <SelectTrigger className="w-52 lg:hidden">
+      <SelectTrigger aria-label="Espace de réception" className="w-52 lg:hidden">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -92,7 +92,7 @@ function SpaceItem({
       aria-current={active ? "page" : undefined}
       className={cn(
         "flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-caption transition-colors",
-        active ? "bg-primary/10 font-semibold text-primary" : "hover:bg-muted/70"
+        active ? "bg-primary/10 font-semibold text-ink" : "hover:bg-muted/70"
       )}
     >
       <span className="min-w-0 flex-1 truncate">{label}</span>

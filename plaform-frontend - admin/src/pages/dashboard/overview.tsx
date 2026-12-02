@@ -1,5 +1,5 @@
 import { Link } from "react-router"
-import { BellRingIcon, CalendarDaysIcon, MailPlusIcon, NewspaperIcon, UploadIcon } from "lucide-react"
+import { BellRingIcon, CalendarDaysIcon, MailPlusIcon, NewspaperIcon, UploadIcon } from "@gehmit/ui/icons"
 import { MetricCard } from "@/components/admin/metric"
 import { Button } from "@gehmit/ui/components/button"
 import { deltaOf, type Dashboard } from "./use-dashboard"
@@ -27,7 +27,7 @@ export function DashboardHeader({ username, pending }: { username?: string; pend
           {pending > 0 ? `${plural(pending, "demande")} en attente de votre côté.` : "Tout est à jour."}
         </p>
       </div>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {QUICK_ACTIONS.map((a) => (
           <Button key={a.to} variant="outline" size="sm" className="gap-1.5" render={<Link to={a.to} />}>
             <a.icon className="size-4" />

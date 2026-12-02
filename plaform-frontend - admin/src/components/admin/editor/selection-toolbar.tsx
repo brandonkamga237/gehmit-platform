@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { BoldIcon, ItalicIcon, LinkIcon, QuoteIcon } from "lucide-react"
+import { BoldIcon, ItalicIcon, LinkIcon, QuoteIcon } from "@gehmit/ui/icons"
 import { cn } from "@gehmit/ui/cn"
 import { promptLink } from "@/lib/rich-text"
 import type { BlockType } from "./model"

@@ -70,7 +70,7 @@ export function FieldInput({
             onValueChange={(v) => set(field.name, v)}
             items={Object.fromEntries((field.options ?? []).map((o) => [o, valueLabel(o)]))}
           >
-            <SelectTrigger className="w-full justify-between">
+            <SelectTrigger aria-label={field.label} className="w-full justify-between">
               <SelectValue placeholder="Sélectionner" />
             </SelectTrigger>
             <SelectContent>

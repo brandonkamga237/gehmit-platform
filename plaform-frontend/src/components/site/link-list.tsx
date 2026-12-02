@@ -1,5 +1,5 @@
 import { Link } from "react-router"
-import { ArrowRightIcon } from "lucide-react"
+import { ArrowRightIcon } from "@gehmit/ui/icons"
 import { cn } from "@gehmit/ui/cn"
 
 export interface LinkListItem {

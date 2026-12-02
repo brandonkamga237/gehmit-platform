@@ -8,7 +8,7 @@ import {
   type KeyboardEvent,
   type SetStateAction,
 } from "react"
-import { GripVerticalIcon, PlusIcon } from "lucide-react"
+import { GripVerticalIcon, PlusIcon } from "@gehmit/ui/icons"
 import { cn } from "@gehmit/ui/cn"
 import {
   caretAtEnd,

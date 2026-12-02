@@ -1,5 +1,5 @@
 import { useRef, useState } from "react"
-import { FolderIcon, ImageIcon, LoaderCircleIcon, UploadIcon } from "lucide-react"
+import { FolderIcon, ImageIcon, LoaderCircleIcon, UploadIcon } from "@gehmit/ui/icons"
 import { cn } from "@gehmit/ui/cn"
 import { API_URL, api } from "@/lib/api"
 import type { MediaFile } from "@/lib/types"
@@ -159,7 +159,7 @@ export function MediaPicker({
             <div className="flex flex-col gap-1.5">
               <Label>Dossier de destination</Label>
               <Select value={uploadFolder} onValueChange={(v) => setUploadFolder(v ?? "__root__")}>
-                <SelectTrigger className="w-full justify-between">
+                <SelectTrigger aria-label="Dossier de destination" className="w-full justify-between">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

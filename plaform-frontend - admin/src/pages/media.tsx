@@ -7,7 +7,7 @@ import {
   SearchIcon,
   Trash2Icon,
   UploadIcon,
-} from "lucide-react"
+} from "@gehmit/ui/icons"
 import { cn } from "@gehmit/ui/cn"
 import { API_URL, api } from "@/lib/api"
 import type { MediaFile } from "@/lib/types"

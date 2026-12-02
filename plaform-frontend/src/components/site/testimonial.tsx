@@ -1,5 +1,6 @@
 import { cn } from "@gehmit/ui/cn"
-import type { Testimonial as TestimonialData } from "@/data/content"
+import { useSiteValue } from "@/lib/site-content"
+import { T } from "./editable"
 import { useTone } from "./tone"
 
 const initials = (name: string) =>
@@ -10,16 +11,17 @@ const initials = (name: string) =>
     .map((w) => w[0])
     .join("")
 
-/** Témoignage : citation en italique éditoriale, initiales et provenance. S'adapte au fond. */
-export function Testimonial({ testimonial, className }: { testimonial: TestimonialData; className?: string }) {
+/** Témoignage (champs « Témoignage » de l'onglet Site) : citation, initiales et provenance. S'adapte au fond. */
+export function Testimonial({ className }: { className?: string }) {
   const dark = useTone() === "inverse"
+  const name = useSiteValue("home.testimonial.name")
   return (
     <figure className={cn("mx-auto flex max-w-4xl flex-col gap-group", className)}>
-      <span aria-hidden className={cn("font-heading text-display leading-none", dark ? "text-gehmit-light" : "text-gehmit")}>
+      <span aria-hidden className={cn("font-heading text-display leading-none font-bold", dark ? "text-gehmit-light" : "text-gehmit")}>
         “
       </span>
-      <blockquote className={cn("font-heading text-h2 italic", dark ? "text-surface" : "text-ink")}>
-        {testimonial.quote}
+      <blockquote className={cn("font-heading text-h3 font-semibold sm:text-h2", dark ? "text-surface" : "text-ink")}>
+        <T k="home.testimonial.quote" />
       </blockquote>
       <figcaption className="flex items-center gap-4">
         <span
@@ -29,11 +31,15 @@ export function Testimonial({ testimonial, className }: { testimonial: Testimoni
             dark ? "bg-gehmit-light text-inverse-deep" : "bg-gehmit text-surface"
           )}
         >
-          {initials(testimonial.name)}
+          {initials(name)}
         </span>
         <span className="flex flex-col">
-          <span className={cn("text-body font-semibold", dark ? "text-surface" : "text-ink")}>{testimonial.name}</span>
-          <span className={cn("text-small", dark ? "text-surface/65" : "text-ink-muted")}>{testimonial.place}</span>
+          <span className={cn("text-body font-semibold", dark ? "text-surface" : "text-ink")}>
+            <T k="home.testimonial.name" />
+          </span>
+          <span className={cn("text-small", dark ? "text-surface/80" : "text-ink-muted")}>
+            <T k="home.testimonial.place" />
+          </span>
         </span>
       </figcaption>
     </figure>

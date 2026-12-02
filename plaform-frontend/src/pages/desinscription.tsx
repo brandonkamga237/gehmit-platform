@@ -11,7 +11,7 @@ export function DesinscriptionPage() {
 
   return (
     <Section bg="alt" className="flex flex-col items-start gap-group">
-      <h1 className="max-w-3xl font-heading text-display font-semibold text-ink">
+      <h1 className="max-w-3xl font-heading text-display font-bold text-ink">
         {ok ? (
           <>Vous êtes <span className="accent-word">désinscrit</span>.</>
         ) : (

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link, useNavigate } from "react-router"
-import { PenLineIcon, SearchIcon, StarIcon } from "lucide-react"
+import { PenLineIcon, SearchIcon, StarIcon } from "@gehmit/ui/icons"
 import { cn } from "@gehmit/ui/cn"
 import { api, mediaSrc } from "@/lib/api"
 import type { ContentItem } from "@/lib/types"

@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { PlusIcon, SearchIcon } from "lucide-react"
+import { PlusIcon, SearchIcon } from "@gehmit/ui/icons"
 import type { ContentItem } from "@/lib/types"
 import { PageHeader } from "@/components/admin/page-header"
 import { Button } from "@gehmit/ui/components/button"

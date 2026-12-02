@@ -9,7 +9,7 @@ import {
   UploadIcon,
   UserPlusIcon,
   UsersIcon,
-} from "lucide-react"
+} from "@gehmit/ui/icons"
 import { cn } from "@gehmit/ui/cn"
 import { timeAgo } from "@/lib/inbox"
 import { campaignStatus } from "@/lib/newsletter"
