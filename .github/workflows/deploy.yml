@@ -167,6 +167,7 @@ jobs:
           file: ./plaform-frontend/Dockerfile
           build-args: |
             VITE_API_URL=https://api.gehmit.org
+            VITE_ADMIN_ORIGIN=https://admin.gehmit.org
           push: ${{ env.PUSH == 'true' }}
           tags: |
             ${{ env.FRONTEND_IMAGE }}:latest
@@ -218,6 +219,7 @@ jobs:
             VITE_KEYCLOAK_URL=https://auth.gehmit.org
             VITE_KEYCLOAK_REALM=gehmit
             VITE_KEYCLOAK_CLIENT=admin-frontend
+            VITE_SITE_URL=https://gehmit.org
           push: ${{ env.PUSH == 'true' }}
           tags: |
             ${{ env.ADMIN_IMAGE }}:latest
