@@ -21,7 +21,7 @@ import { StatusSelect } from "./status-select"
 
 /** Détail d'une candidature : statut, triage, réponses au formulaire, note interne. */
 /** Ordre de lecture : l'identité et le contact d'abord ; les champs vides ne sont pas affichés. */
-const FORM_ORDER = ["prenom", "nom", "email", "tel", "domaine", "situation", "motivation"]
+const FORM_ORDER = ["prenom", "nom", "email", "tel", "ville", "domaine", "situation", "motivation"]
 function formEntries(form: Record<string, unknown>): [string, unknown][] {
   const filled = Object.entries(form).filter(([, v]) => !(v == null || v === "" || (Array.isArray(v) && v.length === 0)))
   const rank = (k: string) => (FORM_ORDER.includes(k) ? FORM_ORDER.indexOf(k) : FORM_ORDER.length)
