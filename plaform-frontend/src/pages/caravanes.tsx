@@ -37,11 +37,11 @@ const profiles = { jeune: "Je suis un·e jeune", entreprise: "Nous sommes une en
 type Profile = keyof typeof profiles
 
 export function CaravanesPage() {
-  usePageMeta("Caravanes", "Les caravanes Gehmit : un après-midi par mois dans une entreprise tech de Douala.")
+  usePageMeta("Caravanes", "Les caravanes Gehmit : un après-midi par mois dans une entreprise tech de la sous-région.")
   const [tab, setTab] = useState<Profile>("jeune")
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle")
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const [form, setForm] = useState({ nom: "", email: "", tel: "", organisation: "" })
+  const [form, setForm] = useState({ nom: "", email: "", tel: "", ville: "", organisation: "" })
 
   const set = (k: keyof typeof form, v: string) => {
     setForm((f) => ({ ...f, [k]: v }))
@@ -53,6 +53,7 @@ export function CaravanesPage() {
     const errs: Record<string, string> = {}
     if (!form.nom.trim()) errs.nom = "Indiquez votre nom."
     if (!emailOk(form.email)) errs.email = "Indiquez une adresse e-mail valide."
+    if (!form.ville.trim()) errs.ville = "Indiquez la ville."
     if (tab === "entreprise" && !form.organisation.trim()) errs.organisation = "Indiquez le nom de l'entreprise."
     setErrors(errs)
     if (Object.keys(errs).length > 0) return
@@ -64,6 +65,7 @@ export function CaravanesPage() {
           prenom: form.nom,
           email: form.email,
           tel: form.tel,
+          ville: form.ville,
           ...(tab === "entreprise" ? { organisation: form.organisation } : {}),
         },
       })
@@ -97,8 +99,8 @@ export function CaravanesPage() {
             title="Un après-midi par mois"
             rows={[
               ["Groupe", "15 à 20 jeunes"],
-              ["Lieu", "Douala"],
-              ["Tarif", "Gratuit"],
+              ["Lieu", "À choisir"],
+              ["Tarif", "À définir"],
             ]}
           >
             Les entreprises accueillantes choisissent la date avec l'équipe.
@@ -133,10 +135,15 @@ export function CaravanesPage() {
                 <Input type="email" value={form.email} onChange={(e) => set("email", e.target.value)} autoComplete="email" placeholder="votre@email.com" aria-invalid={!!errors.email} className={inputCls} />
               </Field>
             </div>
-            <Field label="Téléphone / WhatsApp" optional>
-              <Input type="tel" value={form.tel} onChange={(e) => set("tel", e.target.value)} autoComplete="tel" placeholder="+237 6 …" className={inputCls} />
-            </Field>
-            <FormFooter note="Gratuit, sur place à Douala" error={state === "error"}>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field label="Ville" error={errors.ville}>
+                <Input value={form.ville} onChange={(e) => set("ville", e.target.value)} autoComplete="address-level2" aria-invalid={!!errors.ville} className={inputCls} />
+              </Field>
+              <Field label="Téléphone / WhatsApp" optional>
+                <Input type="tel" value={form.tel} onChange={(e) => set("tel", e.target.value)} autoComplete="tel" placeholder="+237 6 …" className={inputCls} />
+              </Field>
+            </div>
+            <FormFooter error={state === "error"}>
               <CtaButton type="submit" disabled={state === "sending"}>
                 {state === "sending" ? "Envoi…" : "S'inscrire"}
               </CtaButton>
