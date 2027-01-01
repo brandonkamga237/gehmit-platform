@@ -58,7 +58,7 @@ export function FieldSection() {
         action={<ArrowLink to="/notre-impact">Notre impact</ArrowLink>}
       />
       <div className="grid gap-4 lg:grid-cols-12 lg:grid-rows-2">
-        <Reveal as="article" className="relative isolate flex min-h-[24rem] flex-col justify-end gap-2 overflow-hidden rounded-card p-6 text-surface sm:p-8 lg:col-span-5 lg:row-span-2">
+        <Reveal as="article" className="relative isolate flex min-h-[15rem] flex-col justify-end sm:min-h-[24rem] gap-2 overflow-hidden rounded-card p-6 text-surface sm:p-8 lg:col-span-5 lg:row-span-2">
           {lead.photo ? (
             <div aria-hidden className="absolute inset-0 -z-10 bg-inverse-soft">
               <Photo photo={lead.photo} sizes="(min-width: 1024px) 40vw, 100vw" />
@@ -210,7 +210,7 @@ export function AudiencesSection() {
             </li>
           ))}
         </ul>
-        <div className="mt-auto aspect-[16/9] overflow-hidden rounded-tile bg-inverse-soft">
+        <div className="mt-auto aspect-[21/9] overflow-hidden rounded-tile bg-inverse-soft sm:aspect-[16/9]">
           <SitePhoto k="home.recruit.photo" alt="Entretien individuel lors d'un programme Gehmit" sizes="(min-width: 1024px) 40vw, 100vw" />
         </div>
       </Reveal>
@@ -226,13 +226,13 @@ export function AudiencesSection() {
         </div>
         <dl className="grid gap-2 sm:grid-cols-3">
           {[1, 2, 3].map((n) => (
-            <div key={n} className="flex flex-col gap-1 rounded-tile bg-surface p-4">
-              <dd className="tnum font-heading text-h3 leading-none font-bold text-ink">
-                <T k={`donate.equiv.${n}.amount`} />
-              </dd>
+            <div key={n} className="flex items-baseline justify-between gap-3 rounded-tile bg-surface px-4 py-3 sm:flex-col-reverse sm:items-start sm:justify-end sm:gap-1 sm:p-4">
               <dt className="text-small text-ink-muted">
                 <T k={`donate.equiv.${n}.label`} />
               </dt>
+              <dd className="tnum font-heading text-h3 leading-none font-bold whitespace-nowrap text-ink">
+                <T k={`donate.equiv.${n}.amount`} />
+              </dd>
             </div>
           ))}
         </dl>

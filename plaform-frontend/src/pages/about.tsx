@@ -54,11 +54,11 @@ export function AboutPage() {
         <ul className="grid gap-4 md:grid-cols-3">
           {missions.map((m, i) => (
             <Reveal as="li" key={m.verb} delay={i * 0.08} className="flex">
-              <article className="flex w-full flex-col overflow-hidden rounded-card bg-surface">
-                <div className="aspect-[16/10] overflow-hidden bg-line">
+              <article className="flex w-full flex-row overflow-hidden rounded-card bg-surface md:flex-col">
+                <div className="w-24 shrink-0 overflow-hidden bg-line md:aspect-[16/10] md:w-auto">
                   <Photo photo={m.photo} alt="" sizes="(min-width: 768px) 30vw, 100vw" />
                 </div>
-                <div className="flex flex-col gap-2 p-6">
+                <div className="flex flex-col gap-1 p-4 md:gap-2 md:p-6">
                   <h3 className="font-heading text-h2 font-bold text-ink">{m.verb}</h3>
                   <p className="text-body text-ink-muted">
                     <T k={`about.method${m.n}.text`} />
