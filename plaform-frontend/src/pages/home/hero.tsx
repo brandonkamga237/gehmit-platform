@@ -19,7 +19,7 @@ export function HomeHero({ programs }: { programs: Program[] }) {
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-inverse-deep/95 to-transparent" />
         </div>
 
-        <Container className="flex min-h-[min(72svh,640px)] flex-col justify-center gap-group py-section">
+        <Container className="flex min-h-[min(60svh,640px)] flex-col justify-center gap-group py-block lg:min-h-[min(72svh,640px)] lg:py-section">
           <Heading as="h1" className="max-w-[16ch]">
             <T k="home.hero.title" />
           </Heading>
@@ -48,16 +48,16 @@ function ParcoursBar({ programs }: { programs: Program[] }) {
   return (
     <nav aria-label="Le parcours Gehmit" className="border-t border-white/15 bg-inverse-deep/70 backdrop-blur-sm">
       <Container>
-        <ol className="grid sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="grid grid-cols-2 lg:grid-cols-4">
           {parcours.map((stage) => (
             <li
               key={stage.id}
-              className="flex flex-col gap-2 border-white/15 py-5 max-sm:[&:not(:first-child)]:border-t sm:max-lg:[&:nth-child(n+3)]:border-t sm:max-lg:[&:nth-child(even)]:border-l sm:max-lg:[&:nth-child(even)]:pl-5 lg:[&:not(:first-child)]:border-l lg:[&:not(:first-child)]:pl-5 lg:pr-4"
+              className="flex flex-col gap-2 border-white/15 py-3.5 sm:py-5 max-lg:[&:nth-child(n+3)]:border-t max-lg:[&:nth-child(even)]:border-l max-lg:[&:nth-child(even)]:pl-5 lg:[&:not(:first-child)]:border-l lg:[&:not(:first-child)]:pl-5 lg:pr-4"
             >
               <Link to={`/programmes#${stage.id}`} className="flex items-baseline gap-2.5 hover:text-gehmit-light">
-                <span className="font-heading text-h3 font-bold">{stage.verb}</span>
+                <span className="font-heading text-lead font-bold sm:text-h3">{stage.verb}</span>
               </Link>
-              <ul className="flex flex-wrap gap-x-4 gap-y-1">
+              <ul className="hidden flex-wrap gap-x-4 gap-y-1 sm:flex">
                 {stage.offers.map((o) => {
                   const st = programStatus(programs, o.programSlug)
                   return (

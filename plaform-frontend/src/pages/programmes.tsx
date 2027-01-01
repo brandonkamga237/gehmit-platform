@@ -58,7 +58,7 @@ export function ProgrammesPage() {
 
       {parcours.map((stage, i) => (
         <section key={stage.id} id={stage.id} className={"scroll-mt-20 " + (i % 2 === 0 ? "bg-surface" : "bg-surface-alt")}>
-          <Container className="grid gap-block py-section lg:grid-cols-12">
+          <Container className="grid gap-4 py-block lg:grid-cols-12 lg:gap-block lg:py-section">
             <div className="flex flex-col gap-3 lg:sticky lg:top-28 lg:col-span-3 lg:self-start">
               <Heading>{stage.verb}</Heading>
               <p className="max-w-xs text-body text-ink-muted">
@@ -73,18 +73,18 @@ export function ProgrammesPage() {
                 const photo = p?.photo ?? offerPhotos[o.name]
                 return (
                   <Reveal as="li" key={o.name} delay={k * 0.06} className="flex">
-                    <article className="group flex w-full flex-col overflow-hidden rounded-card border border-line bg-surface transition-shadow duration-200 hover:shadow-float motion-reduce:transition-none">
+                    <article className="group flex w-full flex-row overflow-hidden rounded-card border border-line bg-surface transition-shadow duration-200 hover:shadow-float motion-reduce:transition-none sm:flex-col">
                       {photo ? (
-                        <div className="aspect-[16/10] overflow-hidden bg-line">
+                        <div className="w-24 shrink-0 overflow-hidden bg-line sm:aspect-[16/10] sm:w-auto">
                           <Photo
                             photo={photo}
                             alt={p?.photoAlt ?? ""}
-                            sizes="(min-width: 1024px) 32vw, (min-width: 640px) 45vw, 100vw"
+                            sizes="(min-width: 1024px) 32vw, (min-width: 640px) 45vw, 96px"
                             className="transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
                           />
                         </div>
                       ) : null}
-                      <div className="flex flex-1 flex-col gap-3 p-5">
+                      <div className="flex min-w-0 flex-1 flex-col gap-2 p-4 sm:gap-3 sm:p-5">
                         {p && (
                           <span className="flex items-center gap-2 text-small font-semibold text-ink">
                             <StatusDot status={p.status} />
@@ -96,9 +96,9 @@ export function ProgrammesPage() {
                             {o.name}
                           </Link>
                         </h3>
-                        <p className="line-clamp-3 text-body text-ink-muted">{p?.description ?? o.line}</p>
+                        <p className="line-clamp-2 text-body text-ink-muted sm:line-clamp-3">{p?.description ?? o.line}</p>
                         {p?.meta?.length ? (
-                          <ul className="flex flex-wrap gap-1.5">
+                          <ul className="hidden flex-wrap gap-1.5 sm:flex">
                             {p.meta.slice(0, 3).map((m) => (
                               <li key={m} className="rounded-tile bg-surface-alt px-2.5 py-1 text-caption font-medium text-ink-muted">
                                 {m}
@@ -106,9 +106,11 @@ export function ProgrammesPage() {
                             ))}
                           </ul>
                         ) : null}
-                        <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-3">
+                        <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 sm:pt-3">
                           {p && p.detail && !p.primaryCta.disabled && !closed ? (
-                            <CtaLink to={p.primaryCta.to}>{p.primaryCta.label}</CtaLink>
+                            <CtaLink to={p.primaryCta.to} className="min-h-11 px-5">
+                              {p.primaryCta.label}
+                            </CtaLink>
                           ) : null}
                           <ArrowLink to={o.to}>{p?.detail ? "Détails" : closed ? "M'avertir" : "Découvrir"}</ArrowLink>
                         </div>

@@ -78,7 +78,7 @@ export function Footer() {
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="votre@email.com"
                       aria-describedby={state === "error" ? "newsletter-error" : undefined}
-                      className="h-13 min-w-0 flex-1 rounded-tile bg-surface px-5 text-body text-ink placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface"
+                      className="h-13 min-w-0 shrink-0 rounded-tile bg-surface px-5 sm:flex-1 text-body text-ink placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface"
                     />
                     <button
                       type="submit"
@@ -99,9 +99,9 @@ export function Footer() {
           </section>
 
           <div className="grid grid-cols-2 gap-block lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-            <div className="col-span-2 flex flex-col gap-5 lg:col-span-1">
+            <div className="col-span-2 flex flex-col gap-4 lg:col-span-1 lg:gap-5">
               <Link to="/" aria-label="Gehmit — accueil" className="w-fit rounded-sm">
-                <Logo variant="full" tone="inverse" className="h-20" />
+                <Logo variant="full" tone="inverse" className="h-16 lg:h-20" />
               </Link>
               <ul className="flex flex-col gap-1.5 text-small text-surface/80">
                 <li>
@@ -153,12 +153,24 @@ export function Footer() {
   )
 }
 
+/** Colonne de liens : repliée (touche pour ouvrir) sur mobile, toujours ouverte sur ordinateur. */
 function FooterCol({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-1">
-      <span className="pb-2 font-heading text-small font-bold text-surface">{title}</span>
-      {children}
-    </div>
+    <>
+      <details className="group col-span-2 border-t border-white/15 lg:hidden">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between font-heading text-small font-bold text-surface [&::-webkit-details-marker]:hidden">
+          {title}
+          <span aria-hidden className="text-lead leading-none transition-transform group-open:rotate-45 motion-reduce:transition-none">
+            +
+          </span>
+        </summary>
+        <div className="flex flex-col pb-3">{children}</div>
+      </details>
+      <div className="hidden flex-col gap-1 lg:flex">
+        <span className="pb-2 font-heading text-small font-bold text-surface">{title}</span>
+        {children}
+      </div>
+    </>
   )
 }
 

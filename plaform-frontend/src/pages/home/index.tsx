@@ -30,7 +30,7 @@ export function HomePage() {
         <Section bg="alt" className="grid items-center gap-block lg:grid-cols-12">
           <Testimonial className="mx-0 max-w-none lg:col-span-7" />
           <figure className="flex flex-col gap-2 lg:col-span-5">
-            <div className="aspect-[4/3] overflow-hidden rounded-card bg-line">
+            <div className="aspect-[16/9] overflow-hidden rounded-card bg-line sm:aspect-[4/3]">
               <SitePhoto k="home.testimonial.photo" alt="" sizes="(min-width: 1024px) 40vw, 100vw" />
             </div>
             {!isCustomImage(photo) && (
