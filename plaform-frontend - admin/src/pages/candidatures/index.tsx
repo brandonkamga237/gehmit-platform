@@ -1,16 +1,16 @@
-import { Columns3Icon, ListIcon, SearchIcon, ZapIcon } from "@gehmit/ui/icons"
-import { STATUS_LABELS, STATUS_META, STATUS_ORDER } from "@/lib/inbox"
+import { Columns3Icon, ListIcon, SearchIcon } from "@gehmit/ui/icons"
 import { Pagination } from "@/components/admin/pagination"
 import { Button } from "@gehmit/ui/components/button"
 import { Input } from "@gehmit/ui/components/input"
 import { SegmentedControl } from "@gehmit/ui/components/segmented-control"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@gehmit/ui/components/select"
 import { useCandidatures } from "./use-candidatures"
 import { SpaceSelect, SpacesRail } from "./spaces"
 import { spaceTitle } from "./spaces-data"
 import { PipelineBoard } from "./pipeline-board"
 import { BulkBar, CandidatureTable } from "./candidature-table"
 import { CandidatureDrawer } from "./candidature-drawer"
+import { CandidatureCards } from "./candidature-cards"
+import { StatusChips } from "./status-chips"
 
 const VIEWS = [
   { value: "board" as const, label: "Pipeline", icon: Columns3Icon },
@@ -24,65 +24,57 @@ const VIEWS = [
  */
 export function CandidaturesPage() {
   const inbox = useCandidatures()
+  const toProcess = inbox.domain === "all" ? inbox.newCount : (inbox.summary?.newByProgram?.[inbox.domain] ?? 0)
 
   return (
     <div className="flex gap-group">
       <SpacesRail domain={inbox.domain} summary={inbox.summary} newCount={inbox.newCount} onSelect={inbox.setDomain} />
 
       <div className="flex min-w-0 flex-1 flex-col gap-5">
-        {/* En-tête : espace courant, triage, choix de la vue */}
+        {/* En-tête : espace courant, triage, choix de la vue (ordinateur) */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col gap-0.5">
-            <h1 className="font-heading text-2xl font-semibold tracking-[-0.01em]">{spaceTitle(inbox.domain)}</h1>
-            <p className="text-caption text-ink-muted">
+            <h1 className="font-heading text-h2 font-bold">{spaceTitle(inbox.domain)}</h1>
+            <p className="text-small text-ink-muted">
               {inbox.listMode
-                ? `${inbox.page?.totalElements ?? "…"} élément(s)`
+                ? `${inbox.page?.totalElements ?? "…"} candidature${(inbox.page?.totalElements ?? 0) > 1 ? "s" : ""}`
                 : `${inbox.board.length} candidature${inbox.board.length > 1 ? "s" : ""} dans cet espace`}
             </p>
           </div>
           <div className="flex items-center gap-2">
-            {!inbox.listMode && (
-              <Button variant="outline" size="sm" className="gap-1.5" onClick={inbox.startTriage} disabled={inbox.queue.length === 0}>
-                <ZapIcon className="size-4" />
-                Trier {inbox.queue.length > 0 && `(${inbox.queue.length})`}
+            {toProcess > 0 && (
+              <Button size="sm" className="hidden h-9 gap-1.5 lg:inline-flex" onClick={() => void inbox.startTriage()}>
+                Traiter une par une ({toProcess})
               </Button>
             )}
             {inbox.domain !== "all" && (
-              <SegmentedControl label="Affichage" value={inbox.view} onChange={inbox.setView} options={VIEWS} />
+              <SegmentedControl className="hidden lg:flex" label="Affichage" value={inbox.view} onChange={inbox.setView} options={VIEWS} />
             )}
           </div>
         </div>
 
-        {/* Barre d'outils : espace (mobile), recherche, statut (liste) */}
-        <div className="flex flex-wrap items-center gap-3">
-          <SpaceSelect domain={inbox.domain} onSelect={inbox.setDomain} />
-          <div className="relative min-w-52 flex-1 sm:max-w-xs">
-            <SearchIcon className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={inbox.q}
-              onChange={(e) => inbox.setQ(e.target.value)}
-              placeholder="Rechercher nom, e-mail, organisation…"
-              className="pl-9"
-            />
+        {/* Espace (mobile), recherche, état */}
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <SpaceSelect domain={inbox.domain} onSelect={inbox.setDomain} />
+            {toProcess > 0 && (
+              <Button className="h-11 lg:hidden" aria-label={`Traiter une par une (${toProcess})`} onClick={() => void inbox.startTriage()}>
+                Traiter ({toProcess})
+              </Button>
+            )}
+            <div className="relative min-w-52 flex-1 sm:max-w-sm">
+              <SearchIcon aria-hidden className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-muted" />
+              <Input
+                value={inbox.q}
+                onChange={(e) => inbox.setQ(e.target.value)}
+                placeholder="Rechercher un nom, un e-mail…"
+                aria-label="Rechercher une candidature"
+                className="h-11 pl-9"
+              />
+            </div>
           </div>
           {inbox.listMode && (
-            <Select
-              value={inbox.status}
-              onValueChange={(v) => inbox.setStatus(v ?? "all")}
-              items={{ all: "Tous les statuts", ...STATUS_LABELS }}
-            >
-              <SelectTrigger aria-label="Filtrer par statut" className="w-40">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tous les statuts</SelectItem>
-                {STATUS_ORDER.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {STATUS_META[s].label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <StatusChips value={inbox.status} onChange={inbox.setStatus} summary={inbox.summary} domain={inbox.domain} />
           )}
         </div>
 
@@ -92,6 +84,9 @@ export function CandidaturesPage() {
 
         {inbox.listMode ? (
           <>
+            <div className="md:hidden">
+              <CandidatureCards items={inbox.items} loading={inbox.loading} onOpen={(x) => void inbox.openDetail(x)} />
+            </div>
             <CandidatureTable
               items={inbox.items}
               loading={inbox.loading}

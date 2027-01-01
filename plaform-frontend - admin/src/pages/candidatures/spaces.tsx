@@ -18,19 +18,18 @@ export function SpacesRail({
 }) {
   return (
     <aside className="hidden w-52 shrink-0 flex-col gap-1 lg:flex">
-      <span className="px-2 pb-2 text-caption font-semibold tracking-wider text-ink-faint uppercase">
-        Espaces de réception
+      <span className="px-2 pb-2 text-caption font-semibold text-ink-muted">
+        Espaces (pastille = à traiter)
       </span>
       <SpaceItem
         active={domain === "all"}
         label={ALL_LABEL}
-        count={summary?.total}
         fresh={newCount}
         onClick={() => onSelect("all")}
       />
       {SPACE_FAMILIES.map((f) => (
         <div key={f.label} className="flex flex-col gap-0.5 pt-3">
-          <span className="px-2 pb-1 text-caption font-semibold tracking-wider text-ink-faint uppercase">
+          <span className="px-2 pb-1 text-caption font-semibold text-ink-muted">
             {f.label}
           </span>
           {f.keys.map((k) => (
@@ -38,7 +37,6 @@ export function SpacesRail({
               key={k}
               active={domain === k}
               label={programLabel(k)}
-              count={summary?.byProgram?.[k] ?? 0}
               fresh={summary?.newByProgram?.[k] ?? 0}
               onClick={() => onSelect(k)}
             />
@@ -57,7 +55,7 @@ export function SpaceSelect({ domain, onSelect }: { domain: string; onSelect: (d
       onValueChange={(v) => onSelect(v ?? "all")}
       items={{ all: ALL_LABEL, ...Object.fromEntries(ALL_KEYS.map((k) => [k, programLabel(k)])) }}
     >
-      <SelectTrigger aria-label="Espace de réception" className="w-52 lg:hidden">
+      <SelectTrigger aria-label="Espace de réception" className="h-11 min-w-0 flex-1 sm:w-64 sm:flex-none lg:hidden">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -75,13 +73,11 @@ export function SpaceSelect({ domain, onSelect }: { domain: string; onSelect: (d
 function SpaceItem({
   active,
   label,
-  count,
   fresh,
   onClick,
 }: {
   active: boolean
   label: string
-  count: number | undefined
   fresh: number
   onClick: () => void
 }) {
@@ -97,11 +93,14 @@ function SpaceItem({
     >
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {fresh > 0 && (
-        <span className="rounded-full bg-gehmit/15 px-1.5 text-caption font-semibold text-gehmit tabular-nums">
+        <span
+          title={`${fresh} à traiter`}
+          className="rounded-full bg-gehmit px-1.5 text-caption font-semibold text-surface tabular-nums"
+        >
           {fresh}
+          <span className="sr-only"> à traiter</span>
         </span>
       )}
-      <span className="text-caption text-ink-faint tabular-nums">{count ?? "…"}</span>
     </button>
   )
 }

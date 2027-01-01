@@ -10,7 +10,7 @@ const BOARD_SIZE = 200
 
 const ENDPOINT = "/api/admin/candidatures"
 
-const initialParam = (key: string) => new URLSearchParams(window.location.search).get(key) ?? "all"
+const initialParam = (key: string, fallback = "all") => new URLSearchParams(window.location.search).get(key) ?? fallback
 
 const errorMessage = (e: unknown) => (e instanceof Error ? e.message : undefined)
 
@@ -23,10 +23,10 @@ export function useCandidatures() {
   /* ─── Filtres : tout changement revient à la première page et vide la sélection ─── */
 
   const [domain, setDomainState] = useState(() => initialParam("domain"))
-  const [status, setStatusState] = useState(() => initialParam("status"))
+  const [status, setStatusState] = useState(() => initialParam("status", "new"))
   const [q, setQState] = useState("")
   const [size, setSizeState] = useState(20)
-  const [view, setView] = useState<"board" | "list">("board")
+  const [view, setView] = useState<"board" | "list">("list")
   const [pageNo, setPageNo] = useState(0)
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const debouncedQ = useDebounced(q)
@@ -153,25 +153,38 @@ export function useCandidatures() {
     summaryRes.reload()
   }
 
-  /* ─── Triage : file des nouvelles candidatures de l'espace ─── */
+  /* ─── Triage : file des nouvelles candidatures (les plus anciennes d'abord) ─── */
 
   const [triage, setTriage] = useState(false)
-  const queue = board.filter((c) => (c.status ?? "new") === "new")
+  const [queue, setQueue] = useState<Candidature[]>([])
 
-  const startTriage = () => {
-    setTriage(true)
-    if (queue[0]) void openDetail(queue[0])
-    else toast.add({ title: "Aucune nouvelle candidature dans cet espace." })
+  const startTriage = async () => {
+    try {
+      const params = new URLSearchParams({ sort: "createdAt,asc", page: "0", size: String(BOARD_SIZE), status: "new" })
+      if (domain !== "all") params.set("program", domain)
+      const { content } = await api.get<Page<Candidature>>(`${ENDPOINT}?${params}`)
+      if (content.length === 0) {
+        toast.add({ title: "Aucune nouvelle candidature à traiter." })
+        return
+      }
+      setQueue(content)
+      setTriage(true)
+      void openDetail(content[0])
+    } catch (e) {
+      toast.add({ title: "Chargement impossible", description: errorMessage(e) })
+    }
   }
 
   const decide = async (next: CandidatureStatus) => {
     if (!open) return
     await update(open.id, { status: next })
     const rest = queue.filter((c) => c.id !== open.id)
+    setQueue(rest)
     if (rest[0]) void openDetail(rest[0])
     else {
       setOpen(null)
       setTriage(false)
+      if (listMode) pageRes.reload()
       toast.add({ title: "File de triage terminée", description: "Toutes les nouvelles candidatures ont été traitées." })
     }
   }

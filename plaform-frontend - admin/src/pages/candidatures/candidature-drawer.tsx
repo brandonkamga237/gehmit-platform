@@ -1,7 +1,8 @@
 import { useState } from "react"
 import { openCv } from "@/lib/api"
 import type { Candidature, CandidatureStatus } from "@/lib/types"
-import { candidateEmail, candidateName, fieldLabel, fmtDateTime, programLabel, STATUS_META } from "@/lib/inbox"
+import { candidateEmail, candidateName, candidatePhone, fieldLabel, fmtDateTime, programLabel, STATUS_META, whatsappLink } from "@/lib/inbox"
+import { cn } from "@gehmit/ui/cn"
 import { toast } from "@gehmit/ui/components/toast"
 import { Button } from "@gehmit/ui/components/button"
 import { Label } from "@gehmit/ui/components/label"
@@ -17,7 +18,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@gehmit/ui/components/alert-dialog"
-import { StatusSelect } from "./status-select"
 
 /** Détail d'une candidature : statut, triage, réponses au formulaire, note interne. */
 /** Ordre de lecture : l'identité et le contact d'abord ; les champs vides ne sont pas affichés. */
@@ -48,7 +48,7 @@ export function CandidatureDrawer({
   if (!c) return null
   return (
     <Sheet open onOpenChange={(o) => !o && onClose()}>
-      <SheetContent side="right" className="w-full gap-0 overflow-y-auto sm:max-w-xl">
+      <SheetContent side="right" className="w-full gap-0 sm:max-w-xl">
         {/* key : une autre candidature (triage) remet la note et la confirmation à neuf, sans rejouer l'ouverture. */}
         <DrawerContent
           key={c.id}
@@ -84,73 +84,49 @@ function DrawerContent({
   const [confirmDelete, setConfirmDelete] = useState(false)
 
   const email = candidateEmail(c)
-  const decisions = (c.allowedStatuses ?? []).filter((s) => s !== "archived")
+  const phone = candidatePhone(c)
+  const wa = whatsappLink(phone)
+  const status = STATUS_META[c.status ?? "new"]
+  const allowed = c.allowedStatuses ?? []
+  /** Hors triage, la décision enregistre seulement ; en triage, elle passe aussi à la candidature suivante. */
+  const decide = (next: CandidatureStatus) => (triage ? onDecide(next) : void onUpdate(c.id, { status: next }))
+  const contact =
+    "inline-flex min-h-11 flex-1 items-center justify-center rounded-lg border border-line-strong bg-card px-3 text-small font-semibold text-ink transition-colors hover:border-ink active:bg-surface-tint"
 
   return (
-    <>
-      <SheetHeader className="border-b pb-4">
-        <SheetTitle className="flex flex-wrap items-center gap-2 text-lg">
-          {programLabel(c.program)}
-        </SheetTitle>
-        <span className="text-caption text-muted-foreground">
-          Reçue le {fmtDateTime(c.createdAt)} · {candidateName(c)}
-        </span>
+    <div className="flex min-h-0 flex-1 flex-col">
+      <SheetHeader className="border-b pr-14 pb-4">
+        <SheetTitle className="text-xl leading-tight">{candidateName(c)}</SheetTitle>
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-small text-ink-muted">
+          <span className={cn("rounded-lg px-2.5 py-0.5 text-caption font-semibold", status.cls)}>{status.label}</span>
+          {programLabel(c.program)} · reçue le {fmtDateTime(c.createdAt)}
+        </p>
+        {triage && (
+          <p className="text-caption font-semibold text-gehmit">
+            Mode triage : {queueSize} nouvelle{queueSize > 1 ? "s" : ""} restante{queueSize > 1 ? "s" : ""}
+          </p>
+        )}
       </SheetHeader>
 
-      <div className="flex flex-col gap-5 px-4 py-4">
-        {/* Statut + actions */}
-        <div className="flex flex-wrap items-center gap-3">
-          <StatusSelect candidature={c} className="w-40" onChange={(s) => void onUpdate(c.id, { status: s })} />
-          {email && (
-            <Button variant="outline" size="sm" render={<a href={`mailto:${email}`} />}>
-              Répondre par e-mail
-            </Button>
-          )}
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => void onUpdate(c.id, { readFlag: !c.readFlag })}
-          >
-            {c.readFlag ? "Marquer non lue" : "Marquer lue"}
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="ml-auto text-destructive"
-            onClick={() => setConfirmDelete(true)}
-          >
-            Supprimer
-          </Button>
-        </div>
-
-        {/* Mode triage : décision immédiate + candidature suivante */}
-        {triage && (
-          <div className="flex flex-col gap-2 rounded-lg border border-primary/30 bg-primary/[0.04] p-3.5">
-            <span className="text-caption font-semibold text-primary">
-              Mode triage — {queueSize} nouvelle{queueSize > 1 ? "s" : ""} restante{queueSize > 1 ? "s" : ""}
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {decisions.map((s) => (
-                <Button
-                  key={s}
-                  size="sm"
-                  variant={s === "rejected" ? "outline" : "default"}
-                  onClick={() => onDecide(s)}
-                >
-                  {STATUS_META[s].label}
-                </Button>
-              ))}
-              {(c.allowedStatuses ?? []).includes("archived") && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="text-muted-foreground"
-                  onClick={() => onDecide("archived")}
-                >
-                  Archiver
-                </Button>
-              )}
-            </div>
+      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 py-4">
+        {/* Contacter : un toucher suffit */}
+        {(phone || email) && (
+          <div className="flex flex-wrap gap-2">
+            {phone && (
+              <a href={`tel:${phone.replace(/\s/g, "")}`} className={contact}>
+                Appeler
+              </a>
+            )}
+            {wa && (
+              <a href={wa} target="_blank" rel="noopener noreferrer" className={contact}>
+                WhatsApp<span className="sr-only"> (nouvel onglet)</span>
+              </a>
+            )}
+            {email && (
+              <a href={`mailto:${email}`} className={contact}>
+                E-mail
+              </a>
+            )}
           </div>
         )}
 
@@ -205,6 +181,39 @@ function DrawerContent({
             {savingNote ? "Enregistrement…" : "Enregistrer la note"}
           </Button>
         </div>
+
+        <div className="flex flex-wrap gap-x-4 gap-y-1 border-t pt-3">
+          <Button variant="ghost" size="sm" onClick={() => void onUpdate(c.id, { readFlag: !c.readFlag })}>
+            {c.readFlag ? "Marquer non lue" : "Marquer lue"}
+          </Button>
+          <Button variant="ghost" size="sm" className="text-destructive" onClick={() => setConfirmDelete(true)}>
+            Supprimer
+          </Button>
+        </div>
+      </div>
+
+      {/* Décision : toujours à portée du pouce, sans défiler */}
+      <div className="flex shrink-0 flex-wrap gap-2 border-t bg-popover px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        {allowed.includes("accepted") && (
+          <Button className="h-11 flex-1" onClick={() => decide("accepted")}>
+            Retenir
+          </Button>
+        )}
+        {allowed.includes("rejected") && (
+          <Button variant="outline" className="h-11 flex-1" onClick={() => decide("rejected")}>
+            Ne pas retenir
+          </Button>
+        )}
+        {allowed.includes("in_progress") && (
+          <Button variant="outline" className="h-11 flex-1" onClick={() => decide("in_progress")}>
+            Mettre en cours
+          </Button>
+        )}
+        {allowed.includes("archived") && (
+          <Button variant="ghost" className="h-11" onClick={() => decide("archived")}>
+            Archiver
+          </Button>
+        )}
       </div>
 
       {/* Confirmation de suppression */}
@@ -230,6 +239,6 @@ function DrawerContent({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </>
+    </div>
   )
 }
