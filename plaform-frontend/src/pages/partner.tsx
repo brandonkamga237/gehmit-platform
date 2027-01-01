@@ -120,7 +120,7 @@ export function PartnerPage() {
         </Heading>
         <ol className="grid gap-px bg-line-strong md:grid-cols-2">
           {ways.map((w) => (
-            <li key={w.title} className="flex flex-col gap-3 bg-surface py-8 md:p-8 md:[&:nth-child(odd)]:pl-0">
+            <li key={w.title} className="flex flex-col gap-2 bg-surface py-4 md:gap-3 md:p-8 md:py-8 md:[&:nth-child(odd)]:pl-0">
               <span className="flex items-baseline gap-3">
                 <span className="font-heading text-h3 font-bold text-ink">{w.title}</span>
               </span>
@@ -145,7 +145,7 @@ export function PartnerPage() {
         <Heading className="lg:col-span-4">
           Ce que vous <span className="text-gehmit-light">recevez</span>
         </Heading>
-        <dl className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:col-span-8">
+        <dl className="grid gap-x-10 gap-y-5 sm:grid-cols-2 sm:gap-y-8 lg:col-span-8">
           {gains.map((g) => (
             <div key={g.title} className="flex flex-col gap-2 border-t border-white/15 pt-5">
               <dt className="text-body font-semibold">{g.title}</dt>
