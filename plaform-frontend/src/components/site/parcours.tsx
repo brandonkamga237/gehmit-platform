@@ -15,7 +15,7 @@ import { T } from "@/components/site/editable"
 export function Parcours({ current, className }: { current?: string; className?: string }) {
   const programs = usePrograms()
   return (
-    <ol className={cn("grid gap-y-10 lg:grid-cols-4 lg:gap-x-8", className)}>
+    <ol className={cn("grid gap-y-6 lg:grid-cols-4 lg:gap-x-8 lg:gap-y-10", className)}>
       {parcours.map((stage, i) => {
         const here = !!current && stage.offers.some((o) => o.name === current || o.programSlug === current)
         const last = i === parcours.length - 1
@@ -25,7 +25,7 @@ export function Parcours({ current, className }: { current?: string; className?:
             {!last && (
               <span
                 aria-hidden
-                className="absolute top-8 bottom-[-40px] left-[13px] w-px bg-line-strong lg:top-[13px] lg:right-[-32px] lg:bottom-auto lg:left-7 lg:h-px lg:w-auto"
+                className="absolute top-8 bottom-[-24px] left-[13px] w-px bg-line-strong lg:top-[13px] lg:right-[-32px] lg:bottom-auto lg:left-7 lg:h-px lg:w-auto"
               />
             )}
             <span
@@ -42,12 +42,12 @@ export function Parcours({ current, className }: { current?: string; className?:
               <Heading as="h3">
                 {stage.verb}
               </Heading>
-              <p className="max-w-2xs text-small text-ink-muted">
+              <p className={cn("max-w-2xs text-small text-ink-muted", !here && current && "max-lg:hidden")}>
                 <T k={`programmes.stage.${stage.id}.text`} />
               </p>
             </div>
 
-            <ul className="mt-5 flex flex-col border-t border-line">
+            <ul className={cn("mt-5 flex-col border-t border-line", here || !current ? "flex" : "max-lg:hidden lg:flex")}>
               {stage.offers.map((o) => {
                 const st = programStatus(programs, o.programSlug)
                 const isCurrent = !!current && (o.name === current || o.programSlug === current)

@@ -234,7 +234,7 @@ export function FormPanel({ onSubmit, children }: { onSubmit: (e: React.FormEven
         onSubmit(e)
         focusFirstInvalid(form)
       }}
-      className="flex flex-col gap-group rounded-card bg-surface p-6 shadow-hairline sm:p-9"
+      className="flex flex-col gap-4 rounded-card bg-surface p-4 shadow-hairline sm:gap-group sm:p-9"
     >
       {children}
     </form>

@@ -4,7 +4,7 @@ import { useStats } from "@/lib/site-content"
 import { Section } from "@/components/site/section"
 import { CtaLink } from "@/components/site/cta"
 import { Ledger, PageHero } from "@/components/site/page-header"
-import { Figure } from "@/components/site/photo"
+import { Figure, Photo } from "@/components/site/photo"
 import { Heading } from "@/components/site/heading"
 import { Testimonial } from "@/components/site/testimonial"
 
@@ -33,15 +33,21 @@ export function ImpactPage() {
           {achievements.map((a) => (
             <li
               key={a.title}
-              className="grid gap-block border-t border-line-strong py-block lg:grid-cols-12"
+              className="flex gap-4 border-t border-line-strong py-4 lg:grid lg:grid-cols-12 lg:gap-block lg:py-block"
             >
-              <div className="flex flex-col gap-2 lg:col-span-3">
-                <span className="font-heading text-h3 text-ink">{a.date}</span>
+              {a.photo ? (
+                <div className="order-first size-24 shrink-0 overflow-hidden rounded-tile bg-line lg:hidden">
+                  <Photo photo={a.photo} alt="" sizes="96px" />
+                </div>
+              ) : null}
+              <div className="flex min-w-0 flex-1 flex-col gap-1 lg:col-span-3 lg:flex-none lg:gap-2">
+                <span className="text-small text-ink-muted lg:font-heading lg:text-h3 lg:text-ink">{a.date}</span>
                 <span className="tnum font-heading text-h2 leading-none font-bold text-gehmit">
                   {a.figure}
                 </span>
+                <span className="text-small font-semibold text-ink lg:hidden">{a.title}</span>
               </div>
-              <div className="flex flex-col gap-3 lg:col-span-4">
+              <div className="hidden flex-col gap-3 lg:col-span-4 lg:flex">
                 <Heading as="h3">{a.title}</Heading>
                 <p className="text-body text-ink/75">{a.text}</p>
               </div>
@@ -51,7 +57,7 @@ export function ImpactPage() {
                   alt={a.title}
                   sizes="(min-width: 1024px) 40vw, 100vw"
                   frameClassName="aspect-[16/10]"
-                  className="lg:col-span-5"
+                  className="hidden lg:col-span-5 lg:flex"
                 />
               ) : null}
             </li>
