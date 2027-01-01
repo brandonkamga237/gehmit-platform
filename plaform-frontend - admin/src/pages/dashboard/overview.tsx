@@ -74,7 +74,7 @@ export function Metrics({ dash }: { dash: Dashboard | null }) {
   })
   const next = dash?.upcomingEvents[0]
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
       <MetricCard
         label="Candidatures à examiner"
         value={dash?.newCands}

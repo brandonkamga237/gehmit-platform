@@ -163,10 +163,66 @@ function SidebarFooter() {
   )
 }
 
+/** Barre d'onglets mobile : les quatre tâches du quotidien, le reste dans « Plus ». */
+function TabBar({
+  unread,
+  onMore,
+}: {
+  unread: { candidatures: number; messages: number }
+  onMore: () => void
+}) {
+  const tab =
+    "relative flex min-h-16 flex-col items-center justify-center gap-0.5 text-caption font-medium text-ink-muted transition-colors aria-[current=page]:font-semibold aria-[current=page]:text-gehmit motion-reduce:transition-none"
+  const items = [
+    { to: "/", label: "Accueil", icon: LayoutDashboardIcon, count: 0 },
+    { to: "/candidatures", label: "Candidatures", icon: InboxIcon, count: unread.candidatures },
+    { to: "/messages", label: "Messages", icon: MessageSquareIcon, count: unread.messages },
+    { to: "/site", label: "Site", icon: PencilIcon, count: 0 },
+  ]
+  return (
+    <nav
+      aria-label="Navigation mobile"
+      className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+    >
+      <ul className="grid grid-cols-5">
+        {items.map((i) => (
+          <li key={i.to}>
+            <NavLink to={i.to} end={i.to === "/"} className={tab}>
+              <span className="relative">
+                <i.icon aria-hidden className="size-[22px]" strokeWidth={1.6} />
+                {i.count > 0 && (
+                  <span className="tnum absolute -top-1.5 left-full -ml-1.5 min-w-4 rounded-full bg-gehmit px-1 text-center text-[11px] leading-4 font-semibold text-surface">
+                    {i.count > 99 ? "99+" : i.count}
+                    <span className="sr-only"> non lus</span>
+                  </span>
+                )}
+              </span>
+              {i.label}
+            </NavLink>
+          </li>
+        ))}
+        <li>
+          <button type="button" onClick={onMore} className={cn(tab, "w-full")}>
+            <MenuIcon aria-hidden className="size-[22px]" strokeWidth={1.6} />
+            Plus
+          </button>
+        </li>
+      </ul>
+    </nav>
+  )
+}
+
 export function AdminLayout() {
   const unread = useUnread()
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false)
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [open])
 
   // Fermer le tiroir mobile à chaque navigation.
   const [prev, setPrev] = useState(pathname)
@@ -190,25 +246,19 @@ export function AdminLayout() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Barre du haut — mobile */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-inverse-deep px-4 lg:hidden">
+        {/* Barre du haut — mobile : le logo seul, la navigation est en bas */}
+        <header className="sticky top-0 z-30 flex h-12 items-center bg-inverse-deep px-4 lg:hidden">
           <img src={logoUrl} alt="Gehmit" width={486} height={116} className="h-6 w-auto" />
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            aria-label="Ouvrir le menu"
-            className="inline-flex size-10 items-center justify-center text-surface"
-          >
-            <MenuIcon className="size-5" />
-          </button>
         </header>
 
-        <main className={cn("mx-auto w-full flex-1 px-gutter py-block", pathname === "/site" ? "max-w-none" : "max-w-page")}>
+        <main className={cn("mx-auto w-full flex-1 px-gutter py-block max-lg:pb-24", pathname === "/site" ? "max-w-none" : "max-w-page")}>
           <Outlet />
         </main>
       </div>
 
-      {/* Tiroir mobile */}
+      <TabBar unread={unread} onMore={() => setOpen(true)} />
+
+      {/* Tiroir mobile : le menu complet (« Plus ») */}
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <button
@@ -224,7 +274,8 @@ export function AdminLayout() {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Fermer le menu"
-                className="inline-flex size-9 items-center justify-center text-surface"
+                autoFocus
+                className="inline-flex size-11 items-center justify-center text-surface"
               >
                 <XIcon className="size-5" />
               </button>

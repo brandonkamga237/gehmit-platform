@@ -110,6 +110,19 @@ export const candidateName = (c: Candidature) =>
 
 export const candidateEmail = (c: Candidature) => String(c.form.email ?? "")
 
+/** Téléphone saisi dans le formulaire (le champ porte selon les pages le nom « tel », « telephone » ou « phone »). */
+export const candidatePhone = (c: Candidature) => String(c.form.tel ?? c.form.telephone ?? c.form.phone ?? "").trim()
+
+/** Lien WhatsApp direct (chiffres seulement, avec l'indicatif) ; vide si le numéro est inutilisable. */
+export const whatsappLink = (phone: string) => {
+  const digits = phone.replace(/\D/g, "")
+  return digits.length >= 8 ? `https://wa.me/${digits}` : ""
+}
+
+/** Ce qu'il faut savoir en un coup d'œil sur une candidature (domaine visé, besoin, ville…). */
+export const candidateGist = (c: Candidature) =>
+  [c.form.domaine ?? c.form.besoin ?? c.form.poste, c.form.ville].filter(Boolean).map(String).join(" · ")
+
 export const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString("fr-FR", {
     day: "numeric",

@@ -1,7 +1,7 @@
 import { ArchiveIcon, CheckSquareIcon, MailOpenIcon, SquareIcon, XIcon } from "@gehmit/ui/icons"
 import { cn } from "@gehmit/ui/cn"
 import type { Candidature, CandidatureStatus } from "@/lib/types"
-import { candidateEmail, candidateName, fmtDate, programLabel } from "@/lib/inbox"
+import { candidateEmail, candidateName, fmtDateTime, programLabel, timeAgo } from "@/lib/inbox"
 import { Button } from "@gehmit/ui/components/button"
 import { Card, CardContent } from "@gehmit/ui/components/card"
 import { Skeleton } from "@gehmit/ui/components/skeleton"
@@ -31,7 +31,7 @@ export function CandidatureTable({
   onStatus: (c: Candidature, status: CandidatureStatus) => void
 }) {
   return (
-    <Card>
+    <Card className="hidden md:block">
       <CardContent className="px-0">
         <Table>
           <TableHeader>
@@ -44,10 +44,10 @@ export function CandidatureTable({
                 />
               </TableHead>
               <TableHead className="w-5" />
-              <TableHead>Date</TableHead>
-              <TableHead>Origine</TableHead>
               <TableHead>Candidat</TableHead>
+              <TableHead>Origine</TableHead>
               <TableHead>Statut</TableHead>
+              <TableHead>Reçue</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -84,16 +84,18 @@ export function CandidatureTable({
                   <TableCell>
                     {!c.readFlag && <span className="block size-2 rounded-full bg-gehmit" title="Non lue" />}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap">{fmtDate(c.createdAt)}</TableCell>
-                  <TableCell>{programLabel(c.program)}</TableCell>
                   <TableCell>
                     <div className="flex flex-col">
                       <span className={c.readFlag ? "" : "font-semibold"}>{candidateName(c)}</span>
-                      <span className="text-caption text-muted-foreground">{candidateEmail(c)}</span>
+                      <span className="text-caption text-ink-muted">{candidateEmail(c)}</span>
                     </div>
                   </TableCell>
+                  <TableCell>{programLabel(c.program)}</TableCell>
                   <TableCell onClick={(e) => e.stopPropagation()}>
                     <StatusSelect candidature={c} size="sm" className="w-36" onChange={(s) => onStatus(c, s)} />
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap text-ink-muted" title={fmtDateTime(c.createdAt)}>
+                    {timeAgo(c.createdAt)}
                   </TableCell>
                 </TableRow>
               ))
@@ -137,7 +139,7 @@ export function BulkBar({
   if (count === 0) return null
   const action = "gap-1.5 text-surface hover:bg-surface/15 hover:text-surface"
   return (
-    <div className="fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-xl border bg-inverse px-4 py-2.5 text-surface shadow-xl">
+    <div className="fixed bottom-5 max-lg:bottom-20 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-xl border bg-inverse px-4 py-2.5 text-surface shadow-xl">
       <span className="mr-2 text-caption font-semibold tabular-nums">
         {count} sélectionnée{count > 1 ? "s" : ""}
       </span>

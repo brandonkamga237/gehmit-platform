@@ -33,7 +33,7 @@ export function MetricCard({
   return (
     <Link to={to} className="group block h-full min-w-0">
         <Card className="h-full transition-colors group-hover:border-primary/50">
-          <CardContent className="flex h-full flex-col gap-1 p-5">
+          <CardContent className="flex h-full flex-col gap-1 p-4 sm:p-5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-caption font-medium text-muted-foreground">{label}</span>
               <ArrowRightIcon className="size-3.5 text-ink-faint transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
@@ -64,10 +64,10 @@ export function MetricCard({
                   )}
                 </span>
               ) : (
-                hint && <span className="min-w-0 truncate text-caption text-ink-muted">{hint}</span>
+                hint && <span className="hidden min-w-0 truncate text-caption text-ink-muted sm:inline">{hint}</span>
               )}
               {spark && spark.length > 1 && (
-                <Sparkline data={spark} color={sparkColor} className="h-8 w-24" />
+                <Sparkline data={spark} color={sparkColor} className="hidden h-8 w-24 sm:block" />
               )}
             </div>
           </CardContent>
